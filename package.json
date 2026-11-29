@@ -1,8 +1,7 @@
 {
   "name": "stromblick",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "0.0.0",
+  "description": "A live dashboard of the German electricity market, built on Bundesnetzagentur SMARD data.",
   "private": true,
   "scripts": {
     "dev": "turbo run dev",
@@ -22,9 +21,8 @@
     ],
     "*.{json,md,yml,yaml,css,html}": "prettier --write"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Tuhama",
+  "license": "MIT",
   "packageManager": "pnpm@12.16.1+sha512.091d1dee7927575661b25dab3c2ae31cafc1c54d6b71ed6a6600cf0c1cb10434a447eae14015f1b23e2e6bedeed79df94a932e2164d2832280dce3fb32f656d1",
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",

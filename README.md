@@ -8,8 +8,9 @@ tomorrow's cheapest hours and AI explanations, built on the Bundesnetzagentur's
 
 **Live:** https://stromblick-de.vercel.app
 
-> **Work in progress.** The data pipeline, the API, today's overview and the AI assistant are live.
-> Tomorrow's prices and the explorer come next; the MVP (v0.1.0) is planned for early December 2026. Progress is tracked in the
+> **Work in progress.** The data pipeline, the API, the overview, tomorrow's cheapest hours, the
+> explorer and the AI assistant are live. The MVP (v0.1.0) is planned for early December 2026.
+> What is left is the OpenAPI docs, Lighthouse checks and this README. Progress is tracked in the
 > [issues](https://github.com/Tuhama/stromblick/issues) and the
 > [v0.1.0 milestone](https://github.com/Tuhama/stromblick/milestone/1).
 
@@ -21,9 +22,15 @@ tomorrow's cheapest hours and AI explanations, built on the Bundesnetzagentur's
 | API: series and readings, aggregated by hour or day            | Live    |
 | App shell: routing, light and dark theme, English and German   | Live    |
 | Overview: today's generation mix, prices and renewable share   | Live    |
-| Tomorrow: day-ahead prices and the cheapest window             | Planned |
-| Explorer: any series and range, shareable by link              | Planned |
+| Tomorrow: day-ahead prices and the cheapest window             | Live    |
+| Explorer: any series and range, shareable by link              | Live    |
 | Explain a day: AI answers grounded in the dashboard's own data | Live    |
+| Impressum and privacy notice, in English and German            | Live    |
+| Strict Content Security Policy, no inline code                 | Live    |
+| Tests: unit, API and end-to-end with axe accessibility checks  | Live    |
+| Error reporting: Sentry for the web app and the API            | Live    |
+| OpenAPI docs at `/docs`                                        | Planned |
+| Lighthouse checks on every pull request                        | Planned |
 
 ## Architecture
 
@@ -42,7 +49,8 @@ API. The browser never calls SMARD.
 - **`apps/web`**: React 19, Vite, React Router, Tailwind CSS, i18next
 - **`apps/api`**: Express 5, Prisma 7, Zod, Pino; shipped as a Docker image
 - **`packages/shared`**: the Zod schemas both apps use, so they can't disagree on data shapes
-- **Tooling**: pnpm workspaces, Turborepo, TypeScript (strict), ESLint, Prettier, Vitest, GitHub Actions
+- **Tooling**: pnpm workspaces, Turborepo, TypeScript (strict), ESLint, Prettier, Vitest, Storybook,
+  Playwright and axe, size-limit, Sentry, GitHub Actions
 
 The reasons behind the main decisions are recorded in [`docs/adr`](docs/adr).
 
@@ -98,7 +106,7 @@ The assistant is off until the API has a key. To try it, put a free key from
 restart. Without a key the API answers the assistant with 503, and the page says it is switched off.
 
 ```bash
-pnpm lint && pnpm typecheck && pnpm test && pnpm build
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
 The database tests need their own database and skip themselves without it:
