@@ -14,7 +14,7 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
-    "@google/genai": "^3.4.0",
+    "@google/genai": "^3.6.1",
     "@prisma/adapter-pg": "catalog:",
     "@prisma/client": "catalog:",
     "@sentry/node": "^11.17.0",
