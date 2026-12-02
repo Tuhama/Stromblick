@@ -100,7 +100,14 @@ export function generationOption({
 
   return {
     animation: animate && pointCount <= MAX_CHART_POINTS,
-    grid: { left: 8, right: 16, top: 16, bottom: 8, containLabel: true },
+    grid: {
+      left: 8,
+      right: 16,
+      top: 16,
+      bottom: 8,
+      outerBoundsMode: "same",
+      outerBoundsContain: "axisLabel",
+    },
     tooltip: {
       trigger: "axis",
       backgroundColor: colors.background,

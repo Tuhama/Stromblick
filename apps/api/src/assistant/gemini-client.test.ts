@@ -1,8 +1,8 @@
 import {
   ApiError,
   FinishReason,
+  GenerateContentResponse,
   type GenerateContentParameters,
-  type GenerateContentResponse,
 } from "@google/genai";
 import { describe, expect, it } from "vitest";
 import { createGeminiClient, toContents, type GeminiModels } from "./gemini-client";
@@ -10,9 +10,9 @@ import { LlmError, type LlmEvent, type LlmRequest } from "./llm-client";
 
 // These responses are written by hand in Gemini's format. They are NOT recorded from the live service.
 function chunk(parts: object[], finishReason?: FinishReason): GenerateContentResponse {
-  return {
+  return Object.assign(new GenerateContentResponse(), {
     candidates: [{ content: { role: "model", parts }, finishReason }],
-  } as GenerateContentResponse;
+  });
 }
 
 function fakeModels(

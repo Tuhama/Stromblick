@@ -14,7 +14,7 @@ export const ReadingsQuery = z
   })
   // ISO dates sort as strings, so a string comparison is a date comparison.
   .refine((query) => query.from <= query.to, {
-    message: "from must not be after to",
+    error: "from must not be after to",
     path: ["to"],
   });
 export type ReadingsQuery = z.infer<typeof ReadingsQuery>;
@@ -43,7 +43,7 @@ export const ReadingsResponse = z.object({
   unit: Unit,
   // Charts and the cheapest-window calculation rely on time order.
   points: z.array(Point).refine(isStrictlyAscending, {
-    message: "Points must be in ascending time order, without duplicates",
+    error: "Points must be in ascending time order, without duplicates",
   }),
 });
 export type ReadingsResponse = z.infer<typeof ReadingsResponse>;
