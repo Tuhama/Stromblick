@@ -1,6 +1,7 @@
 import {
   ApiError,
   FinishReason,
+  FunctionResponse,
   GoogleGenAI,
   ThinkingLevel,
   type Content,
@@ -53,11 +54,11 @@ export function toContents(messages: ChatMessage[]): Content[] {
   for (const message of messages) {
     if (message.role === "tool") {
       results.push({
-        functionResponse: {
+        functionResponse: Object.assign(new FunctionResponse(), {
           id: message.callId,
           name: message.name,
           response: toResponseObject(message.result),
-        },
+        }),
       });
       continue;
     }
