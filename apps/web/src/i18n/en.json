@@ -168,6 +168,7 @@
       "failed": "Something went wrong while answering. Please try again.",
       "off": "The assistant is switched off at the moment.",
       "busy": "Too many questions right now. Please wait a minute and try again.",
+      "busyWait": "Too many questions right now. Please try again {{wait}}.",
       "invalid": "That question couldn't be sent. Try a shorter one.",
       "network": "The connection was interrupted. Please try again."
     }

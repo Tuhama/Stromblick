@@ -71,6 +71,10 @@ export const ServiceDown: Story = { args: { messages: [QUESTION], problem: "unav
 export const Blocked: Story = { args: { messages: [QUESTION], problem: "blocked" } };
 export const Failed: Story = { args: { messages: [QUESTION], problem: "failed" } };
 export const TooManyQuestions: Story = { args: { messages: [QUESTION], problem: "busy" } };
+/** The API said how long to wait: the notice names it (try 5400 for hours, or the German language). */
+export const TooManyQuestionsWithWait: Story = {
+  args: { messages: [QUESTION], problem: "busy", waitSeconds: 40 },
+};
 export const SwitchedOff: Story = { args: { messages: [QUESTION], problem: "off" } };
 export const ConnectionLost: Story = {
   args: {

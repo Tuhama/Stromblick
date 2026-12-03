@@ -48,10 +48,10 @@ function answer(...events: AssistantStreamEvent[]): Response {
   });
 }
 
-const problem = (status: number) =>
+const problem = (status: number, headers: Record<string, string> = {}) =>
   Response.json(
     { type: "about:blank", title: "x", status },
-    { status, headers: { "Content-Type": "application/problem+json" } },
+    { status, headers: { "Content-Type": "application/problem+json", ...headers } },
   );
 
 const text = (value: string): AssistantStreamEvent => ({ type: "text", text: value });
@@ -196,6 +196,42 @@ describe("Assistant", () => {
     expect(screen.queryByRole("button", { name: "Try again" }) !== null).toBe(canRetry);
   });
 
+  it.each([
+    ["40", /try again in 40 seconds/],
+    ["61", /try again in 2 minutes/],
+    ["5400", /try again in 2 hours/],
+  ])("names the wait when the API sends Retry-After: %s", async (retryAfter, message) => {
+    stubAnswers(problem(429, { "Retry-After": retryAfter }));
+    const user = userEvent.setup();
+    render(<Assistant />);
+    await ask(user, "Price?");
+
+    expect(await screen.findByText(message)).toBeVisible();
+    expect(screen.queryByText(/wait a minute/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  it("keeps the general text when the 429 has no usable Retry-After", async () => {
+    stubAnswers(problem(429, { "Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT" }));
+    const user = userEvent.setup();
+    render(<Assistant />);
+    await ask(user, "Price?");
+
+    expect(await screen.findByText(/Please wait a minute and try again/)).toBeVisible();
+  });
+
+  it("forgets the wait once the next question is sent", async () => {
+    stubAnswers(problem(429, { "Retry-After": "40" }), answer({ type: "error", code: "failed" }));
+    const user = userEvent.setup();
+    render(<Assistant />);
+    await ask(user, "One?");
+    expect(await screen.findByText(/try again in 40 seconds/)).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText(/Something went wrong while answering/)).toBeVisible();
+    expect(screen.queryByText(/40 seconds/)).not.toBeInTheDocument();
+  });
+
   it("says so when there is no connection, or the stream breaks off", async () => {
     stubAnswers(new TypeError("Failed to fetch"), answer(text("Half an answ")));
     const user = userEvent.setup();
@@ -259,5 +295,16 @@ describe("Assistant", () => {
     await user.type(screen.getByRole("textbox", { name: "Deine Frage" }), "Preis?");
     await user.click(screen.getByRole("button", { name: "Senden" }));
     expect(await screen.findByText(/Modelldienst ist gerade nicht erreichbar/)).toBeVisible();
+  });
+
+  it("names the wait in German too", async () => {
+    await i18n.changeLanguage("de");
+    stubAnswers(problem(429, { "Retry-After": "150" }));
+    const user = userEvent.setup();
+    render(<Assistant />);
+    await user.type(screen.getByRole("textbox", { name: "Deine Frage" }), "Preis?");
+    await user.click(screen.getByRole("button", { name: "Senden" }));
+
+    expect(await screen.findByText(/Bitte versuche es in 3 Minuten erneut/)).toBeVisible();
   });
 });

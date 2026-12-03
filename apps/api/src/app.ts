@@ -89,7 +89,9 @@ export function createApp({
     }),
   );
   app.use(helmet());
-  app.use(cors({ origin: corsOrigins, exposedHeaders: [REQUEST_ID_HEADER] }));
+  // A browser on another origin may only read the headers listed here. Retry-After is how the web app
+  // learns how long to wait after a 429 from the assistant, which it calls on the API's own address.
+  app.use(cors({ origin: corsOrigins, exposedHeaders: [REQUEST_ID_HEADER, "Retry-After"] }));
   app.use(express.json({ limit: "100kb" }));
 
   // Railway's health check must never be answered with 429.
