@@ -8,6 +8,7 @@ import { healthRouter } from "./routes/health";
 import { createErrorHandler, notFound } from "./middleware/error-handler";
 import { noopReporter, type ErrorReporter } from "./observability/error-reporter";
 import { DEFAULT_RATE_LIMIT_PER_MINUTE, rateLimiter } from "./middleware/rate-limit";
+import { docsRouter } from "./openapi/docs-router";
 import { assistantRouter, type AssistantRouteOptions } from "./routes/assistant";
 import { ingestRouter, type IngestRouteOptions } from "./routes/ingest";
 import { seriesRouter } from "./routes/series";
@@ -99,6 +100,7 @@ export function createApp({
   app.use("/ingest", rateLimiter(INGEST_LIMIT_PER_MINUTE));
   app.use(ingestRouter(ingest));
   app.use(rateLimiter(rateLimitPerMinute));
+  app.use(docsRouter());
   app.use(seriesRouter(readings));
   app.use(statusRouter(status));
   app.use(tomorrowRouter(readings, now));
