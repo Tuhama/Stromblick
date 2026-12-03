@@ -10,7 +10,7 @@ tomorrow's cheapest hours and AI explanations, built on the Bundesnetzagentur's
 
 > **Work in progress.** The data pipeline, the API, the overview, tomorrow's cheapest hours, the
 > explorer and the AI assistant are live. The MVP (v0.1.0) is planned for early December 2026.
-> What is left is the OpenAPI docs, Lighthouse checks and this README. Progress is tracked in the
+> What is left is Lighthouse checks and this README. Progress is tracked in the
 > [issues](https://github.com/Tuhama/stromblick/issues) and the
 > [v0.1.0 milestone](https://github.com/Tuhama/stromblick/milestone/1).
 
@@ -29,7 +29,7 @@ tomorrow's cheapest hours and AI explanations, built on the Bundesnetzagentur's
 | Strict Content Security Policy, no inline code                 | Live    |
 | Tests: unit, API and end-to-end with axe accessibility checks  | Live    |
 | Error reporting: Sentry for the web app and the API            | Live    |
-| OpenAPI docs at `/docs`                                        | Planned |
+| OpenAPI docs at `/docs` on the API                             | Live    |
 | Lighthouse checks on every pull request                        | Planned |
 
 ## Architecture
