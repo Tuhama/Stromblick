@@ -25,6 +25,7 @@ function appWith(
     perDay?: number;
     budget?: ModelBudget;
     reporter?: ErrorReporter;
+    retryPauseMs?: number;
   } = {},
 ) {
   const logger = pino({ level: "silent" });
@@ -44,6 +45,8 @@ function appWith(
         createModelBudget({ perMinute: options.perMinute ?? 100, perDay: options.perDay ?? 1000 }),
       questionsPerMinute: options.questionsPerMinute ?? 100,
       ...(options.reporter ? { reporter: options.reporter } : {}),
+      // Tests do not wait for the pause before a retry.
+      retryPauseMs: options.retryPauseMs ?? 0,
     },
   });
 }
@@ -182,6 +185,75 @@ describe("POST /assistant", () => {
     const res = await ask(appWith(failing));
     expect(parseEvents(res.text)).toEqual([{ type: "error", code: "unavailable" }]);
     expect(res.text).not.toContain("secret");
+  });
+
+  it("retries the model once when it is unavailable before any text, and the visitor sees only the answer", async () => {
+    let calls = 0;
+    const flaky: LlmClient = {
+      stream() {
+        calls += 1;
+        if (calls === 1) throw new LlmError("unavailable", "The model service is not available");
+        return scriptedLlm([{ text: ["It is 42."] }]).stream({
+          system: "",
+          messages: [],
+          tools: [],
+          maxOutputTokens: 1,
+        });
+      },
+    };
+    const res = await ask(appWith(flaky));
+    expect(calls).toBe(2);
+    expect(parseEvents(res.text)).toEqual([
+      { type: "text", text: "It is 42." },
+      { type: "done", truncated: false },
+    ]);
+  });
+
+  it("shows the same notice as before when the retry fails too", async () => {
+    let calls = 0;
+    const down: LlmClient = {
+      stream: () => {
+        calls += 1;
+        throw new LlmError("unavailable", "The model service is not available");
+      },
+    };
+    const res = await ask(appWith(down));
+    expect(calls).toBe(2);
+    expect(parseEvents(res.text)).toEqual([{ type: "error", code: "unavailable" }]);
+  });
+
+  it("does not retry after text was already streamed", async () => {
+    let calls = 0;
+    const cutOff: LlmClient = {
+      stream() {
+        calls += 1;
+        return (async function* () {
+          await Promise.resolve();
+          yield { type: "text" as const, text: "It is " };
+          throw new LlmError("unavailable", "The model service is not available");
+        })();
+      },
+    };
+    const res = await ask(appWith(cutOff));
+    expect(calls).toBe(1);
+    expect(parseEvents(res.text)).toEqual([
+      { type: "text", text: "It is " },
+      { type: "error", code: "unavailable" },
+    ]);
+  });
+
+  it("counts the retry as a model request against the shared budget", async () => {
+    let calls = 0;
+    const down: LlmClient = {
+      stream: () => {
+        calls += 1;
+        throw new LlmError("unavailable", "The model service is not available");
+      },
+    };
+    // One request fits the minute: the first call uses it, so the retry is refused by the budget.
+    const res = await ask(appWith(down, { perMinute: 1 }));
+    expect(calls).toBe(1);
+    expect(parseEvents(res.text)).toEqual([{ type: "error", code: "rate_limited" }]);
   });
 
   it("reports an unexpected failure as `failed`", async () => {

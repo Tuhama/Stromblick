@@ -4,6 +4,7 @@ import { AssistantRequest, AssistantStreamEvent } from "@stromblick/shared";
 import { HttpError } from "../errors";
 import { LlmError, type LlmClient } from "../assistant/llm-client";
 import { withBudget, type ModelBudget } from "../assistant/model-budget";
+import { withRetry } from "../assistant/retry";
 import { prepareConversation, runAssistant } from "../assistant/run-assistant";
 import type { AssistantTool } from "../assistant/tools";
 import { rateLimiter } from "../middleware/rate-limit";
@@ -19,6 +20,8 @@ export interface AssistantRouteOptions {
   questionsPerMinute: number;
   /** Where unexpected failures go. Model errors are expected and only logged. */
   reporter?: ErrorReporter;
+  /** How long to wait before the one retry of a model call that was unavailable. For tests. */
+  retryPauseMs?: number;
 }
 
 function errorCode(err: unknown): LlmError["kind"] {
@@ -48,7 +51,7 @@ export function assistantRouter(options?: AssistantRouteOptions) {
     },
     (req, res) => {
       if (!options) return;
-      const { llm, tools, logger, budget, reporter = noopReporter } = options;
+      const { llm, tools, logger, budget, reporter = noopReporter, retryPauseMs } = options;
 
       const parsed = AssistantRequest.safeParse(req.body);
       if (!parsed.success) throw new HttpError(400, "The request body is not valid");
@@ -81,7 +84,11 @@ export function assistantRouter(options?: AssistantRouteOptions) {
       void (async () => {
         try {
           for await (const event of runAssistant({
-            llm: withBudget(llm, budget),
+            // The retry sits outside the budget, so it counts as a model request like any other.
+            llm: withRetry(withBudget(llm, budget), {
+              logger,
+              ...(retryPauseMs === undefined ? {} : { pauseMs: retryPauseMs }),
+            }),
             tools,
             logger,
             question: parsed.data.question,
