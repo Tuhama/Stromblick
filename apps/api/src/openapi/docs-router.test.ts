@@ -39,7 +39,7 @@ describe("GET /docs", () => {
     expect(policy).toContain("default-src 'none'");
     expect(policy).toContain("frame-ancestors 'none'");
     // Every script tag on the page carries the nonce, so none is blocked by it.
-    const tags = res.text.match(/<script\b[^>]*>/g) ?? [];
+    const tags = res.text.match(/<script\b[^>]*>/gi) ?? [];
     expect(tags.length).toBeGreaterThan(0);
     for (const tag of tags) expect(tag).toContain(`nonce="${nonce}"`);
   });
