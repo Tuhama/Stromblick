@@ -1,6 +1,7 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ASSISTANT_MAX_QUESTION_CHARS } from "@stromblick/shared";
+import { formatWait } from "../../api/format-wait";
 import { Notice } from "../../layout/Notice";
 import type { AssistantProblem, ChatMessage } from "./use-assistant";
 
@@ -21,6 +22,8 @@ export interface AssistantViewProps {
   /** The model is using a tool, so the answer's text has not started. */
   lookingUp: boolean;
   problem: AssistantProblem | null;
+  /** Seconds the API asked the visitor to wait after a `busy` answer. Left out when it did not say. */
+  waitSeconds?: number;
   onAsk: (question: string) => void;
   onStop: () => void;
   onRetry: () => void;
@@ -33,12 +36,13 @@ export function AssistantView({
   busy,
   lookingUp,
   problem,
+  waitSeconds,
   onAsk,
   onStop,
   onRetry,
   onReset,
 }: AssistantViewProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const inputId = useId();
   const hintId = useId();
   const [draft, setDraft] = useState("");
@@ -118,7 +122,9 @@ export function AssistantView({
 
       {problem && (
         <Notice>
-          {t(`assistant.errors.${problem}`)}{" "}
+          {problem === "busy" && waitSeconds !== undefined
+            ? t("assistant.errors.busyWait", { wait: formatWait(waitSeconds, i18n.language) })
+            : t(`assistant.errors.${problem}`)}{" "}
           {canRetry(problem) && (
             <button
               type="button"

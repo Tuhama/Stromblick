@@ -55,6 +55,12 @@ describe("CORS", () => {
     expect(res.headers["access-control-allow-origin"]).toBe("http://localhost:5173");
   });
 
+  it("lets the browser read the request id and Retry-After on a cross-origin answer", async () => {
+    const res = await request(app).get("/health").set("Origin", "http://localhost:5173");
+    const exposed = String(res.headers["access-control-expose-headers"]).toLowerCase();
+    expect(exposed.split(",").map((name) => name.trim())).toEqual(["x-request-id", "retry-after"]);
+  });
+
   it("does not allow other origins", async () => {
     const res = await request(app).get("/health").set("Origin", "https://evil.example");
     expect(res.headers["access-control-allow-origin"]).toBeUndefined();

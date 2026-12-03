@@ -157,6 +157,21 @@ describe("POST /assistant", () => {
     expect(llm.requests).toHaveLength(0);
   });
 
+  it("lets the site read Retry-After on the 429, so it can show the wait", async () => {
+    const budget = createModelBudget({ perMinute: 1, perDay: 100 });
+    budget.take();
+    const res = await ask(appWith(scriptedLlm([]), { budget })).set(
+      "Origin",
+      "https://site.example",
+    );
+    expect(res.status).toBe(429);
+    expect(res.headers["access-control-allow-origin"]).toBe("https://site.example");
+    expect(String(res.headers["access-control-expose-headers"]).toLowerCase()).toContain(
+      "retry-after",
+    );
+    expect(Number(res.headers["retry-after"])).toBeGreaterThan(0);
+  });
+
   it("sends an error event when the budget runs out in the middle of an answer", async () => {
     // One request fits the minute, but this answer needs two (a tool round, then the text).
     const llm = scriptedLlm([{ calls: [{ name: "get_value", args: {} }] }, { text: ["x"] }]);

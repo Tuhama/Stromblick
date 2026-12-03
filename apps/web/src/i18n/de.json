@@ -168,6 +168,7 @@
       "failed": "Beim Antworten ist etwas schiefgelaufen. Bitte versuche es erneut.",
       "off": "Der Assistent ist im Moment abgeschaltet.",
       "busy": "Gerade gibt es zu viele Fragen. Bitte warte eine Minute und versuche es erneut.",
+      "busyWait": "Gerade gibt es zu viele Fragen. Bitte versuche es {{wait}} erneut.",
       "invalid": "Diese Frage konnte nicht gesendet werden. Versuche eine kürzere.",
       "network": "Die Verbindung wurde unterbrochen. Bitte versuche es erneut."
     }

@@ -57,6 +57,8 @@ export function useAssistant() {
   const [busy, setBusy] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
   const [problem, setProblem] = useState<AssistantProblem | null>(null);
+  // How long the API asked the visitor to wait (a 429 with a Retry-After), when it said so.
+  const [waitSeconds, setWaitSeconds] = useState<number | undefined>(undefined);
   // The latest messages for code that runs between renders (the stream loop, retry).
   const messagesRef = useRef<ChatMessage[]>([]);
   const controllerRef = useRef<AbortController | null>(null);
@@ -91,6 +93,7 @@ export function useAssistant() {
       controllerRef.current = controller;
       setBusy(true);
       setProblem(null);
+      setWaitSeconds(undefined);
       setLookingUp(false);
 
       try {
@@ -116,7 +119,10 @@ export function useAssistant() {
         if (!finished) setProblem("network");
       } catch (error) {
         // A stop by the visitor is not a failure: the text so far stays.
-        if (!controller.signal.aborted) setProblem(problemFor(error));
+        if (!controller.signal.aborted) {
+          setProblem(problemFor(error));
+          if (error instanceof ApiError) setWaitSeconds(error.retryAfterSeconds);
+        }
       } finally {
         controllerRef.current = null;
         setBusy(false);
@@ -147,10 +153,11 @@ export function useAssistant() {
     controllerRef.current?.abort();
     update([]);
     setProblem(null);
+    setWaitSeconds(undefined);
   }, [update]);
 
   // Leaving the page cancels the model call.
   useEffect(() => () => controllerRef.current?.abort(), []);
 
-  return { messages, busy, lookingUp, problem, ask, stop, retry, reset };
+  return { messages, busy, lookingUp, problem, waitSeconds, ask, stop, retry, reset };
 }
