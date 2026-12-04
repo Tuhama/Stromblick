@@ -10,27 +10,27 @@ tomorrow's cheapest hours and AI explanations, built on the Bundesnetzagentur's
 
 > **Work in progress.** The data pipeline, the API, the overview, tomorrow's cheapest hours, the
 > explorer and the AI assistant are live. The MVP (v0.1.0) is planned for early December 2026.
-> What is left is Lighthouse checks and this README. Progress is tracked in the
+> What is left is this README. Progress is tracked in the
 > [issues](https://github.com/Tuhama/stromblick/issues) and the
 > [v0.1.0 milestone](https://github.com/Tuhama/stromblick/milestone/1).
 
 ## Status
 
-| Part                                                           | State   |
-| -------------------------------------------------------------- | ------- |
-| Data pipeline: SMARD → Postgres, 12 months of history          | Live    |
-| API: series and readings, aggregated by hour or day            | Live    |
-| App shell: routing, light and dark theme, English and German   | Live    |
-| Overview: today's generation mix, prices and renewable share   | Live    |
-| Tomorrow: day-ahead prices and the cheapest window             | Live    |
-| Explorer: any series and range, shareable by link              | Live    |
-| Explain a day: AI answers grounded in the dashboard's own data | Live    |
-| Impressum and privacy notice, in English and German            | Live    |
-| Strict Content Security Policy, no inline code                 | Live    |
-| Tests: unit, API and end-to-end with axe accessibility checks  | Live    |
-| Error reporting: Sentry for the web app and the API            | Live    |
-| OpenAPI docs at `/docs` on the API                             | Live    |
-| Lighthouse checks on every pull request                        | Planned |
+| Part                                                           | State |
+| -------------------------------------------------------------- | ----- |
+| Data pipeline: SMARD → Postgres, 12 months of history          | Live  |
+| API: series and readings, aggregated by hour or day            | Live  |
+| App shell: routing, light and dark theme, English and German   | Live  |
+| Overview: today's generation mix, prices and renewable share   | Live  |
+| Tomorrow: day-ahead prices and the cheapest window             | Live  |
+| Explorer: any series and range, shareable by link              | Live  |
+| Explain a day: AI answers grounded in the dashboard's own data | Live  |
+| Impressum and privacy notice, in English and German            | Live  |
+| Strict Content Security Policy, no inline code                 | Live  |
+| Tests: unit, API and end-to-end with axe accessibility checks  | Live  |
+| Error reporting: Sentry for the web app and the API            | Live  |
+| OpenAPI docs at `/docs` on the API                             | Live  |
+| Lighthouse checks on every pull request                        | Live  |
 
 ## Architecture
 
