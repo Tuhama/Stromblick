@@ -161,3 +161,6 @@ storybook-static
 # Playwright (apps/e2e)
 apps/e2e/test-results/
 apps/e2e/playwright-report/
+
+# Lighthouse CI reports
+.lighthouseci/

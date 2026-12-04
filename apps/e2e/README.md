@@ -31,6 +31,34 @@ pnpm e2e            # builds the web app, then runs the tests
 - `pnpm --filter @stromblick/e2e e2e:ui` opens the Playwright UI. Build the web app first.
 - A failed run leaves `playwright-report/` and `test-results/` (both ignored by git).
 
+## Lighthouse
+
+Lighthouse CI (`lighthouserc.json`, workflow `.github/workflows/lighthouse.yml`) tests the same
+built app on every pull request: the overview, Tomorrow and the Explorer, three runs each, with the
+median run counted. `server/stack.ts` starts the test API and the web server for it.
+
+| Check                                            | Limit              | On a miss |
+| ------------------------------------------------ | ------------------ | --------- |
+| Performance                                      | 0.85               | fails     |
+| Accessibility, Best practices                    | 0.95               | fails     |
+| SEO                                              | 0.90               | fails     |
+| Largest Contentful Paint, Layout shift, Blocking | 2.5 s, 0.1, 200 ms | warns     |
+
+```bash
+pnpm --filter @stromblick/web build
+pnpm --filter @stromblick/e2e lighthouse    # needs the same database and a Chrome as above
+```
+
+- Reports (HTML and JSON) are written to `.lighthouseci/` (ignored by git). CI uploads them as an
+  artifact and prints a table in the job summary. Nothing is sent to an outside service.
+- Scores come from a CI runner under load, so they vary by a few points. Change a limit only after
+  looking at several runs.
+- **Known gap:** the test API's data is fixed at 18 March 2026, but Chrome keeps the real date
+  here (the Playwright clock does not apply), so some pages show their "no recent data" state.
+  Accessibility, best practices and SEO are not affected; the performance numbers are a lower bound
+  on the work of a page with data.
+- Lighthouse runs on this machine's network and CPU, not on a phone: it uses the desktop preset.
+
 ## Rules for tests
 
 - A test that expects a console message or error calls `allowConsole(pattern)`. Nothing else is

@@ -1,0 +1,62 @@
+name: Lighthouse
+
+# Lighthouse CI against the built web app, the test API and a seeded database. It never calls SMARD
+# or Gemini. Limits are in apps/e2e/lighthouserc.json; see apps/e2e/README.md.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    name: lighthouse
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: stromblick
+          POSTGRES_PASSWORD: stromblick
+          POSTGRES_DB: stromblick_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U stromblick -d stromblick_e2e"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      HUSKY: 0
+      E2E_DATABASE_URL: postgresql://stromblick:stromblick@localhost:5432/stromblick_e2e
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @stromblick/api exec prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
+      - run: pnpm --filter @stromblick/web build
+      - run: pnpm --filter @stromblick/e2e lighthouse
+      - name: Scores in the job summary
+        if: always()
+        working-directory: apps/e2e
+        run: |
+          if [ -f .lighthouseci/reports/manifest.json ]; then
+            jq -r '"| Page | Performance | Accessibility | Best practices | SEO |", "| --- | ---: | ---: | ---: | ---: |", (.[] | select(.isRepresentativeRun) | "| \(.url | sub("^https?://[^/]+"; "")) | \(.summary.performance * 100 | round) | \(.summary.accessibility * 100 | round) | \(.summary["best-practices"] * 100 | round) | \(.summary.seo * 100 | round) |")' .lighthouseci/reports/manifest.json >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: apps/e2e/.lighthouseci/reports/
+          retention-days: 7
