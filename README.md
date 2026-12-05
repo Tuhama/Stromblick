@@ -6,31 +6,38 @@ A live dashboard of Germany's electricity market: 15-minute day-ahead prices, th
 tomorrow's cheapest hours and AI explanations, built on the Bundesnetzagentur's
 [SMARD](https://www.smard.de) open data.
 
-**Live:** https://stromblick-de.vercel.app
+**Live:** https://stromblick-de.vercel.app · **API docs:** [/docs](https://stromblickapi-production.up.railway.app/docs)
 
-> **Work in progress.** The data pipeline, the API, the overview, tomorrow's cheapest hours, the
-> explorer and the AI assistant are live. The MVP (v0.1.0) is planned for early December 2026.
-> What is left is this README. Progress is tracked in the
-> [issues](https://github.com/Tuhama/stromblick/issues) and the
-> [v0.1.0 milestone](https://github.com/Tuhama/stromblick/milestone/1).
+![Stromblick: the overview, tomorrow's cheapest hours and a question to the assistant](docs/images/demo.gif)
 
-## Status
+## What it does
 
-| Part                                                           | State |
-| -------------------------------------------------------------- | ----- |
-| Data pipeline: SMARD → Postgres, 12 months of history          | Live  |
-| API: series and readings, aggregated by hour or day            | Live  |
-| App shell: routing, light and dark theme, English and German   | Live  |
-| Overview: today's generation mix, prices and renewable share   | Live  |
-| Tomorrow: day-ahead prices and the cheapest window             | Live  |
-| Explorer: any series and range, shareable by link              | Live  |
-| Explain a day: AI answers grounded in the dashboard's own data | Live  |
-| Impressum and privacy notice, in English and German            | Live  |
-| Strict Content Security Policy, no inline code                 | Live  |
-| Tests: unit, API and end-to-end with axe accessibility checks  | Live  |
-| Error reporting: Sentry for the web app and the API            | Live  |
-| OpenAPI docs at `/docs` on the API                             | Live  |
-| Lighthouse checks on every pull request                        | Live  |
+| Page              | What you see                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| **Overview**      | Today's generation mix, the renewable share and how fresh the data is                                     |
+| **Tomorrow**      | Tomorrow's day-ahead prices in 15-minute steps, with the cheapest and the most expensive window           |
+| **Explorer**      | Any series over a day, week, month or year, with the lowest, highest and average value, shareable by link |
+| **Explain a day** | A chat box: ask about a day on the market, and the answer comes from the same data as the charts          |
+
+![Overview](docs/images/overview.png)
+![Tomorrow](docs/images/tomorrow.png)
+![Explorer](docs/images/explorer.png)
+![Explain a day](docs/images/explain.png)
+
+The site is in English and German, with a light and a dark theme. Every chart has a table view, and
+all times are in German time (CET).
+
+## Quality checks
+
+- **Tests:** unit and API tests, plus browser tests with axe accessibility checks (`apps/e2e`)
+- **Lighthouse** runs on every pull request, with minimum scores for performance, accessibility,
+  best practices and SEO
+- **Strict Content Security Policy** with no inline code ([ADR 0012](docs/adr/0012-enforce-a-strict-content-security-policy.md))
+- **Error reporting** with Sentry for the web app and the API, with a scrubber
+  ([ADR 0014](docs/adr/0014-report-errors-to-sentry-with-a-scrubber.md))
+- **OpenAPI docs** at `/docs` on the API, built from the shared schemas
+  ([ADR 0015](docs/adr/0015-openapi-from-the-shared-schemas.md))
+- **Legal notice and privacy notice** in English and German
 
 ## Architecture
 
@@ -52,7 +59,30 @@ API. The browser never calls SMARD.
 - **Tooling**: pnpm workspaces, Turborepo, TypeScript (strict), ESLint, Prettier, Vitest, Storybook,
   Playwright and axe, size-limit, Sentry, GitHub Actions
 
-The reasons behind the main decisions are recorded in [`docs/adr`](docs/adr).
+## Key decisions
+
+Each decision has a short record in [`docs/adr`](docs/adr): what was chosen, why, and what it costs.
+
+- **A database, not a live API call.** The API ingests SMARD's data into Postgres. A year of
+  15-minute prices is about 35,000 points per series, so Postgres aggregates them per hour or per
+  day, and a response never holds more than 1,000 points
+  ([ADR 0002](docs/adr/0002-aggregate-readings-in-postgres.md)).
+- **The ingest runs on a timer inside the API.** GitHub's scheduler started only 5 of 41 hourly
+  slots in a test, so the data was up to 11 hours old
+  ([ADR 0004](docs/adr/0004-ingest-timer-inside-the-api.md)).
+- **ECharts on a canvas**, imported part by part and loaded lazily, with at most 800 points drawn
+  per series, so a year of data does not freeze the page
+  ([ADR 0006](docs/adr/0006-echarts-for-charts.md)).
+- **Grounded AI.** The model only asks for read-only tools, and our code runs them against our own
+  data ([ADR 0008](docs/adr/0008-gemini-behind-a-neutral-llm-interface.md),
+  [0009](docs/adr/0009-stream-assistant-answers-directly-from-the-api.md)).
+- **The cheapest windows are computed in the API**, in one tested function, and sent with the
+  prices. Before the prices are out, the API answers `not-published`, which is a normal state and
+  not an error ([ADR 0010](docs/adr/0010-compute-cheapest-windows-in-the-api.md)).
+- **Browser tests run against the built app and a test-only API entry** with fixed data and a fake
+  model, so a test never calls SMARD or Gemini, and they run under the real Content Security Policy
+  ([ADR 0013](docs/adr/0013-end-to-end-tests-against-a-test-only-api-entry.md)).
+- **One shared set of schemas** feeds the API, the web app and the OpenAPI document.
 
 ## The AI assistant
 
@@ -143,6 +173,16 @@ Stromblick is built with AI, deliberately and in the open.
   and keeps it away from secrets.
 
 My part is the engineering judgment: direction, review and ownership.
+
+## Deliberately not built
+
+| Item                         | Decision     | Reason                                                    |
+| ---------------------------- | ------------ | --------------------------------------------------------- |
+| Visual regression tests      | Later (v0.2) | Storybook first; add screenshots once the UI settles      |
+| Authentication               | Skipped      | No user data; it adds risk without showing anything new   |
+| Feature flags                | Skipped      | One developer and small releases; PR previews do the job  |
+| Microservices and Kubernetes | Skipped      | One API is the right size; more would be over-engineering |
+| Multi-region                 | Skipped      | German data and German users; Frankfurt is enough         |
 
 ## Data and license
 
