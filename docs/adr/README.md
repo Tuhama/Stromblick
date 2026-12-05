@@ -22,6 +22,9 @@ a new record supersedes the old one, and the old one's status links to it.
 | [0013](0013-end-to-end-tests-against-a-test-only-api-entry.md)  | Test the built app in a browser against a test-only API entry             | Accepted |
 | [0014](0014-report-errors-to-sentry-with-a-scrubber.md)         | Report errors to Sentry, loaded late and scrubbed twice                   | Accepted |
 | [0015](0015-openapi-from-the-shared-schemas.md)                 | Describe the API with OpenAPI built from the shared schemas               | Accepted |
+| [0016](0016-bundle-the-api-with-tsdown.md)                      | Bundle the API into one file with tsdown                                  | Accepted |
+| [0017](0017-express-5-for-the-api.md)                           | Build the API on Express 5                                                | Accepted |
+| [0018](0018-stay-on-prisma-7.md)                                | Stay on Prisma 7 until a deliberate move to Prisma 8                      | Accepted |
 
 ## Adding a record
 
