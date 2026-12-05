@@ -25,6 +25,9 @@ a new record supersedes the old one, and the old one's status links to it.
 | [0016](0016-bundle-the-api-with-tsdown.md)                      | Bundle the API into one file with tsdown                                  | Accepted |
 | [0017](0017-express-5-for-the-api.md)                           | Build the API on Express 5                                                | Accepted |
 | [0018](0018-stay-on-prisma-7.md)                                | Stay on Prisma 7 until a deliberate move to Prisma 8                      | Accepted |
+| [0019](0019-two-database-urls-for-neon.md)                      | Use two Neon connection strings: API and Prisma CLI                       | Accepted |
+| [0020](0020-docker-image-runs-release-migrations.md)            | Ship the API as a Docker image that migrates at release                   | Accepted |
+| [0021](0021-same-origin-api-through-a-vercel-rewrite.md)        | Reach the API through a Vercel rewrite on the site's origin               | Accepted |
 
 ## Adding a record
 
