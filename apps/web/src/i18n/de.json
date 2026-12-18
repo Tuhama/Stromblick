@@ -33,6 +33,8 @@
     "apiError": "Die API ist gerade nicht erreichbar.",
     "price": {
       "title": "Day-Ahead-Preis heute",
+      "titleOn": "Day-Ahead-Preis am {{date}}",
+      "olderDay": "Die heutigen Preise liegen noch nicht vor. Hier stehen die neuesten, die wir haben.",
       "unit": "Preiseinheit",
       "note": "Großhandelspreis, ohne Steuern, Umlagen und Netzentgelte. Alle Uhrzeiten in deutscher Zeit ({{zone}}).",
       "error": "Die Preise konnten nicht geladen werden.",
@@ -43,15 +45,20 @@
       "average": "Durchschnitt",
       "at": "um {{time}}",
       "chartLabel": "Liniendiagramm des heutigen Day-Ahead-Preises in {{unit}}. Niedrigster Preis {{low}}, höchster {{high}}.",
+      "chartLabelOn": "Liniendiagramm des Day-Ahead-Preises am {{date}} in {{unit}}. Niedrigster Preis {{low}}, höchster {{high}}.",
       "tableCaption": "Day-Ahead-Preis heute nach Uhrzeit, in deutscher Zeit ({{zone}})",
+      "tableCaptionOn": "Day-Ahead-Preis am {{date}} nach Uhrzeit, in deutscher Zeit ({{zone}})",
       "column": "Preis ({{unit}})"
     },
     "generation": {
       "error": "Die Erzeugungsdaten konnten nicht geladen werden.",
+      "titleOn": "Strommix am {{date}}",
+      "olderDay": "Die Erzeugungsdaten für heute liegen noch nicht vor. Hier steht der neueste Tag, den wir haben.",
       "empty": "Die Erzeugungsdaten für heute liegen noch nicht vor.",
       "emptyNewest": "Die Erzeugungsdaten für heute liegen nicht vor. Die neuesten vorhandenen Daten reichen bis {{time}}.",
       "note": "Energie pro Stunde in MWh, nur vollständige Stunden. Die Zeiten sind in deutscher Zeit ({{zone}}).",
       "tableCaption": "Stromerzeugung heute nach Quelle, in MWh pro Stunde, in deutscher Zeit ({{zone}})",
+      "tableCaptionOn": "Stromerzeugung am {{date}} nach Quelle, in MWh pro Stunde, in deutscher Zeit ({{zone}})",
       "total": "Gesamt"
     },
     "renewable": {

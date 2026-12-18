@@ -2,7 +2,10 @@ import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { reportError } from "../observability/report-error";
 import { ApiError } from "./client";
 
-const MAX_RETRIES = 2;
+// Retry a failed request once, not twice. The overview loads about 13 series at the same
+// time, so when the API is down every retry round sends all 13 again: two retries meant
+// 39 requests in under 4 seconds (measured in the #160 audit), one retry means 26.
+const MAX_RETRIES = 1;
 
 /**
  * Retry only what a second try can fix: a network failure or a 5xx from the API.

@@ -33,6 +33,8 @@
     "apiError": "The API is not reachable right now.",
     "price": {
       "title": "Day-ahead price today",
+      "titleOn": "Day-ahead price on {{date}}",
+      "olderDay": "Today's prices aren't available yet, so these are the newest we have.",
       "unit": "Price unit",
       "note": "Wholesale price, without taxes, levies and grid fees. Times are in German time ({{zone}}).",
       "error": "The prices couldn't be loaded.",
@@ -43,15 +45,20 @@
       "average": "Average",
       "at": "at {{time}}",
       "chartLabel": "Line chart of today's day-ahead price in {{unit}}. Lowest {{low}}, highest {{high}}.",
+      "chartLabelOn": "Line chart of the day-ahead price on {{date}} in {{unit}}. Lowest {{low}}, highest {{high}}.",
       "tableCaption": "Day-ahead price today by time, in German time ({{zone}})",
+      "tableCaptionOn": "Day-ahead price on {{date}} by time, in German time ({{zone}})",
       "column": "Price ({{unit}})"
     },
     "generation": {
       "error": "The generation figures couldn't be loaded.",
+      "titleOn": "Generation mix on {{date}}",
+      "olderDay": "Today's generation figures aren't available yet, so this is the newest day we have.",
       "empty": "Today's generation figures aren't available yet.",
       "emptyNewest": "Today's generation figures aren't available. The newest we have run up to {{time}}.",
       "note": "Energy per hour in MWh, for complete hours only. Times are in German time ({{zone}}).",
       "tableCaption": "Electricity generation today by source, in MWh per hour, in German time ({{zone}})",
+      "tableCaptionOn": "Electricity generation on {{date}} by source, in MWh per hour, in German time ({{zone}})",
       "total": "Total"
     },
     "renewable": {

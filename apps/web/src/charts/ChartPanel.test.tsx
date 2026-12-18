@@ -15,6 +15,19 @@ describe("ChartPanel", () => {
     expect(screen.queryByText("the chart")).not.toBeInTheDocument();
   });
 
+  it("gives the waiting states the chart's height, or the height a section asks for", () => {
+    const { rerender } = render(<ChartPanel status="loading">the chart</ChartPanel>);
+    expect(screen.getByRole("status")).toHaveClass("h-72");
+
+    rerender(
+      <ChartPanel status="error" frameHeight="h-[26rem]">
+        the chart
+      </ChartPanel>,
+    );
+    expect(screen.getByRole("alert")).toHaveClass("h-[26rem]");
+    expect(screen.getByRole("alert")).not.toHaveClass("h-72");
+  });
+
   it("says when there is nothing to show", () => {
     render(<ChartPanel status="empty">the chart</ChartPanel>);
     expect(screen.getByText("There is no data to show.")).toBeInTheDocument();

@@ -12,6 +12,12 @@ interface ChartPanelProps {
   refreshFailed?: boolean;
   /** Makes the error state, and the refresh warning, offer a "Try again" button. */
   onRetry?: () => void;
+  /**
+   * The height of the waiting states, as a Tailwind class. The chart's own height by default; a
+   * section whose ready state is taller (a chart with a legend and a note) passes its own, so the
+   * waiting box fills that space instead of leaving a gap under it.
+   */
+  frameHeight?: string;
   /** The chart, shown when the status is "ready". */
   children: ReactNode;
 }
@@ -25,6 +31,7 @@ export function ChartPanel({
   messages,
   refreshFailed = false,
   onRetry,
+  frameHeight = "h-72",
   children,
 }: ChartPanelProps) {
   const { t } = useTranslation();
@@ -52,8 +59,7 @@ export function ChartPanel({
     );
   }
 
-  const frame =
-    "flex h-72 flex-col items-center justify-center gap-3 rounded-md bg-muted px-4 text-center";
+  const frame = `flex ${frameHeight} flex-col items-center justify-center gap-3 rounded-md bg-muted px-4 text-center`;
 
   if (status === "loading") {
     return (
