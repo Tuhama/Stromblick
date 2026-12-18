@@ -20,16 +20,20 @@ export function Header() {
           {t("app.name")}
         </Link>
 
-        {/* On phones the navigation gets its own row below the logo and the settings. */}
+        {/*
+          On phones the navigation gets its own row below the logo and the settings. The links are
+          spread over that row with little padding, so all four fit on one line from 360 px up, in
+          English and German. They only wrap on narrower screens.
+        */}
         <nav aria-label={t("nav.label")} className="order-last w-full sm:order-none sm:w-auto">
-          <ul className="flex flex-wrap gap-1">
+          <ul className="flex flex-wrap justify-between gap-0.5 sm:justify-start sm:gap-1">
             {NAV_ITEMS.map((item) => (
               <li key={item.to}>
                 <NavLink
                   to={item.to}
                   end
                   className={({ isActive }) =>
-                    `block rounded-md px-2.5 py-1.5 text-sm font-medium sm:px-3 ${
+                    `block rounded-md px-1.5 py-1.5 text-sm font-medium whitespace-nowrap sm:px-3 ${
                       isActive
                         ? "bg-accent text-accent-foreground"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"

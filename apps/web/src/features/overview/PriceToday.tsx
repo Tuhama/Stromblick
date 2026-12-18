@@ -5,6 +5,7 @@ import { tooManyRequestsMessage } from "../../api/error-message";
 import { useReadings } from "../../api/queries";
 import { ChartPanel, type ChartStatus } from "../../charts/ChartPanel";
 import { DataTable } from "../../charts/DataTable";
+import { Figures, type Figure } from "../../charts/Figures";
 import { currentLanguage } from "../../i18n";
 import { berlinZoneName, formatClock, formatDate, todayInBerlin } from "../../time/berlin";
 import { fallbackDay, formatMoment } from "./newest-data";
@@ -79,22 +80,7 @@ export function PriceToday() {
               <Suspense fallback={<div className="h-72" />}>
                 <PriceChart points={points} unit={unit} label={chartLabel(summary)} />
               </Suspense>
-              <dl className="mt-4 grid grid-cols-3 gap-4">
-                {figures(summary).map((figure) => (
-                  <div key={figure.label}>
-                    <dt className="text-sm text-muted-foreground">{figure.label}</dt>
-                    <dd className="font-semibold tabular-nums">
-                      {formatPrice(figure.value, language)}{" "}
-                      <span className="text-sm font-normal text-muted-foreground">{unit}</span>
-                    </dd>
-                    {figure.time !== null && (
-                      <dd className="text-sm text-muted-foreground">
-                        {t("overview.price.at", { time: formatClock(figure.time) })}
-                      </dd>
-                    )}
-                  </div>
-                ))}
-              </dl>
+              <Figures figures={figures(summary)} unit={unit} />
               <p className="mt-4 text-sm text-muted-foreground">
                 {t("overview.price.note", { zone: berlinZoneName(summary.min[0], language) })}
               </p>
@@ -120,11 +106,24 @@ export function PriceToday() {
     </section>
   );
 
-  function figures(prices: PriceSummary) {
+  function figures(prices: PriceSummary): Figure[] {
+    const at = (time: number) => t("overview.price.at", { time: formatClock(time) });
     return [
-      { label: t("overview.price.low"), value: prices.min[1], time: prices.min[0] },
-      { label: t("overview.price.high"), value: prices.max[1], time: prices.max[0] },
-      { label: t("overview.price.average"), value: prices.average, time: null },
+      {
+        label: t("overview.price.low"),
+        value: formatPrice(prices.min[1], language),
+        time: at(prices.min[0]),
+      },
+      {
+        label: t("overview.price.high"),
+        value: formatPrice(prices.max[1], language),
+        time: at(prices.max[0]),
+      },
+      {
+        label: t("overview.price.average"),
+        value: formatPrice(prices.average, language),
+        time: null,
+      },
     ];
   }
 
