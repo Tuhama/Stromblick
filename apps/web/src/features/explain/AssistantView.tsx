@@ -190,7 +190,20 @@ export function AssistantView({
         </div>
       </form>
 
-      <p className="text-xs text-muted-foreground">{t("assistant.privacy")}</p>
+      <p className="text-xs text-muted-foreground">
+        {t("assistant.privacy")}{" "}
+        {/* A new tab, so the conversation is still there when the reader comes back. */}
+        <a
+          href="/datenschutz"
+          target="_blank"
+          rel="noopener"
+          className="underline underline-offset-4 hover:text-foreground"
+        >
+          {t("assistant.privacyLink")}
+          <span className="sr-only"> {t("assistant.newTab")}</span>
+        </a>
+        .
+      </p>
     </section>
   );
 }
