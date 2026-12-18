@@ -10,7 +10,7 @@
     "overview": "Überblick",
     "tomorrow": "Morgen",
     "explorer": "Explorer",
-    "explain": "Tag erklären"
+    "explain": "Daten fragen"
   },
   "language": {
     "label": "Sprache",
@@ -136,8 +136,8 @@
     "noteEnergy": "{{resolution}} Energie in MWh pro Intervall. Alle Uhrzeiten in deutscher Zeit ({{zone}})."
   },
   "explain": {
-    "title": "Tag erklären",
-    "intro": "Frag nach einem Tag am Strommarkt. Die Antworten stammen aus denselben Daten wie die Diagramme."
+    "title": "Daten fragen",
+    "intro": "Stell eine Frage zum deutschen Strommarkt. Die Antworten stammen aus denselben Daten wie die Diagramme."
   },
   "assistant": {
     "label": "Assistent",

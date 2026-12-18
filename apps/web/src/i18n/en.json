@@ -10,7 +10,7 @@
     "overview": "Overview",
     "tomorrow": "Tomorrow",
     "explorer": "Explorer",
-    "explain": "Explain a day"
+    "explain": "Ask the data"
   },
   "language": {
     "label": "Language",
@@ -136,8 +136,8 @@
     "noteEnergy": "{{resolution}} Energy is in MWh per interval. Times are in German time ({{zone}})."
   },
   "explain": {
-    "title": "Explain a day",
-    "intro": "Ask about a day on the electricity market. Answers come from the same data as the charts."
+    "title": "Ask the data",
+    "intro": "Ask a question about the German electricity market. Answers come from the same data as the charts."
   },
   "assistant": {
     "label": "Assistant",

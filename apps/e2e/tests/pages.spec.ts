@@ -4,7 +4,7 @@ const PAGES = [
   { path: "/", heading: "Overview" },
   { path: "/tomorrow", heading: "Tomorrow" },
   { path: "/explorer", heading: "Explorer" },
-  { path: "/explain", heading: "Explain a day" },
+  { path: "/explain", heading: "Ask the data" },
   { path: "/impressum", heading: "Legal notice" },
   { path: "/datenschutz", heading: "Privacy notice" },
 ];

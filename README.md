@@ -12,17 +12,17 @@ tomorrow's cheapest hours and AI explanations, built on the Bundesnetzagentur's
 
 ## What it does
 
-| Page              | What you see                                                                                              |
-| ----------------- | --------------------------------------------------------------------------------------------------------- |
-| **Overview**      | Today's generation mix, the renewable share and how fresh the data is                                     |
-| **Tomorrow**      | Tomorrow's day-ahead prices in 15-minute steps, with the cheapest and the most expensive window           |
-| **Explorer**      | Any series over a day, week, month or year, with the lowest, highest and average value, shareable by link |
-| **Explain a day** | A chat box: ask about a day on the market, and the answer comes from the same data as the charts          |
+| Page             | What you see                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| **Overview**     | Today's generation mix, the renewable share and how fresh the data is                                     |
+| **Tomorrow**     | Tomorrow's day-ahead prices in 15-minute steps, with the cheapest and the most expensive window           |
+| **Explorer**     | Any series over a day, week, month or year, with the lowest, highest and average value, shareable by link |
+| **Ask the data** | A chat box: ask about the market in plain words, and the answer comes from the same data as the charts    |
 
 ![Overview](docs/images/overview.png)
 ![Tomorrow](docs/images/tomorrow.png)
 ![Explorer](docs/images/explorer.png)
-![Explain a day](docs/images/explain.png)
+![Ask the data](docs/images/explain.png)
 
 The site is in English and German, with a light and a dark theme. Every chart has a table view, and
 all times are in German time (CET).
@@ -86,7 +86,7 @@ Each decision has a short record in [`docs/adr`](docs/adr): what was chosen, why
 
 ## The AI assistant
 
-"Explain a day" has a chat box. A visitor asks a question in plain words, and the API answers it by
+"Ask the data" has a chat box. A visitor asks a question in plain words, and the API answers it by
 asking Gemini, which can only use three read-only tools (list the series, read a time range, read
 the ingest status). The tools run against Stromblick's own database, and the answer streams back to
 the browser word by word.
