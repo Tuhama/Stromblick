@@ -204,6 +204,91 @@ describe("PriceToday", () => {
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });
 
+  it("shows the newest day under its date when today has no prices", async () => {
+    const today = todayInBerlin();
+    const fetchMock = vi.fn<typeof fetch>((input) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith("/status")) {
+        return Promise.resolve(
+          Response.json({
+            lastSuccessAt: "2026-11-14T13:15:35.000Z",
+            lastRun: { status: "SUCCEEDED", finishedAt: "2026-11-14T13:15:35.000Z" },
+            latestReadings: { "price-day-ahead": "2026-11-14T22:45:00.000Z" },
+          }),
+        );
+      }
+      // Nothing for today; the 14th has prices.
+      return Promise.resolve(
+        Response.json(url.includes("from=2026-11-14") ? READINGS : { ...READINGS, points: [] }),
+      );
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    renderPriceToday();
+
+    expect(
+      await screen.findByRole("heading", { name: "Day-ahead price on Nov 14, 2026" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Today's prices aren't available yet, so these are the newest we have."),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole("img", {
+        name: "Line chart of the day-ahead price on Nov 14, 2026 in EUR/MWh. Lowest -5.50, highest 120.30.",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("table", {
+        name: "Day-ahead price on Nov 14, 2026 by time, in German time (CET)",
+      }),
+    ).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      `/api/series/price-day-ahead/readings?from=${today}&to=${today}`,
+      expect.anything(),
+    );
+  });
+
+  it("names the older day in German too", async () => {
+    await act(() => i18n.changeLanguage("de"));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>((input) => {
+        const url =
+          typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        if (url.endsWith("/status")) {
+          return Promise.resolve(
+            Response.json({
+              lastSuccessAt: "2026-11-14T13:15:35.000Z",
+              lastRun: { status: "SUCCEEDED", finishedAt: "2026-11-14T13:15:35.000Z" },
+              latestReadings: { "price-day-ahead": "2026-11-14T22:45:00.000Z" },
+            }),
+          );
+        }
+        return Promise.resolve(
+          Response.json(url.includes("from=2026-11-14") ? READINGS : { ...READINGS, points: [] }),
+        );
+      }),
+    );
+    renderPriceToday();
+
+    expect(
+      await screen.findByRole("heading", { name: "Day-Ahead-Preis am 14.11.2026" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Die heutigen Preise liegen noch nicht vor. Hier stehen die neuesten, die wir haben.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps today's title when today has prices", async () => {
+    stubFetch(READINGS);
+    renderPriceToday();
+
+    await screen.findByRole("img");
+    expect(screen.getByRole("heading", { name: "Day-ahead price today" })).toBeInTheDocument();
+    expect(screen.queryByText(/so these are the newest we have/)).not.toBeInTheDocument();
+  });
+
   it("says so when the prices can't be loaded", async () => {
     stubFetch({ type: "about:blank", title: "Internal Server Error", status: 500 }, 500);
     renderPriceToday();

@@ -7,11 +7,12 @@ import * as reporting from "../observability/report-error";
 describe("shouldRetry", () => {
   it("retries a network failure and a server error", () => {
     expect(shouldRetry(0, new TypeError("Failed to fetch"))).toBe(true);
-    expect(shouldRetry(1, new ApiError(503))).toBe(true);
+    expect(shouldRetry(0, new ApiError(503))).toBe(true);
   });
 
-  it("gives up after two retries", () => {
-    expect(shouldRetry(2, new ApiError(503))).toBe(false);
+  it("gives up after one retry, so a down API isn't asked three times over", () => {
+    expect(shouldRetry(1, new ApiError(503))).toBe(false);
+    expect(shouldRetry(1, new TypeError("Failed to fetch"))).toBe(false);
   });
 
   it("doesn't retry a client error", () => {

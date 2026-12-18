@@ -248,4 +248,84 @@ describe("an empty day with older data", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it("shows the newest day under its date, while the share stays about today", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>((input) => {
+        const url =
+          typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        if (url.endsWith("/status")) {
+          return Promise.resolve(
+            Response.json({
+              lastSuccessAt: "2026-11-21T13:15:35.000Z",
+              lastRun: { status: "SUCCEEDED", finishedAt: "2026-11-21T13:15:35.000Z" },
+              latestReadings: {
+                "generation-solar": "2026-11-19T14:00:00.000Z",
+                "generation-wind-onshore": "2026-11-19T14:00:00.000Z",
+              },
+            }),
+          );
+        }
+        // Only the 19th has figures: 100 MWh in each of two hours.
+        const points = url.includes("from=2026-11-19")
+          ? [
+              [Date.parse("2026-11-19T09:00:00Z"), 100],
+              [Date.parse("2026-11-19T10:00:00Z"), 100],
+            ]
+          : [];
+        return Promise.resolve(
+          Response.json({ series: "x", region: "DE", resolution: "hour", unit: "MWh", points }),
+        );
+      }),
+    );
+    renderWithClient(
+      <>
+        <RenewableShare />
+        <GenerationToday />
+      </>,
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Generation mix on Nov 19, 2026" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Today's generation figures aren't available yet, so this is the newest day we have.",
+      ),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole("img", { name: "generation chart" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("table", {
+        name: "Electricity generation on Nov 19, 2026 by source, in MWh per hour, in German time (CET)",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Not available for today. The newest figures run up to Nov 19, 2026, 15:00 CET.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("names the older day in German too", async () => {
+    await i18n.changeLanguage("de");
+    stubOlderData();
+    renderWithClient(<GenerationToday />);
+    expect(
+      await screen.findByRole("heading", { name: "Strommix am 19.11.2026" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("the generation box while it waits", () => {
+  it("fills the space the chart, legend and note will take, so nothing below jumps", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>(() => Promise.resolve(Response.json({}, { status: 500 }))),
+    );
+    renderWithClient(<GenerationToday />);
+    const loading = screen.getByRole("status");
+    expect(loading).toHaveClass("h-[26rem]");
+    expect(await screen.findByRole("alert")).toHaveClass("h-[26rem]");
+  });
 });

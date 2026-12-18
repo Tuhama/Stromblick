@@ -5,7 +5,7 @@ import type { ChartStatus } from "../../charts/ChartPanel";
 import { todayInBerlin } from "../../time/berlin";
 import { GENERATION_KEYS, keepCommonTimes, type GenerationSeries } from "./generation";
 
-/** What the generation sections need to know about today's loading. */
+/** What the generation sections need to know about a day's loading. */
 export interface TodaysGeneration {
   status: ChartStatus;
   /** The series, cut to the hours every source has reported. */
@@ -23,9 +23,13 @@ export interface TodaysGeneration {
  * TanStack Query answers the second call from the first, so the API is asked once.
  */
 export function useTodaysGeneration(): TodaysGeneration {
-  const today = todayInBerlin();
+  return useGeneration(todayInBerlin());
+}
+
+/** A Berlin day's generation (YYYY-MM-DD), one request per series. */
+export function useGeneration(day: string): TodaysGeneration {
   const { isPending, isError, error, refreshFailed, loaded, retry } = useQueries({
-    queries: GENERATION_KEYS.map((key) => readingsQuery(key, { from: today, to: today })),
+    queries: GENERATION_KEYS.map((key) => readingsQuery(key, { from: day, to: day })),
     combine: (results) => ({
       isPending: results.some((result) => result.isPending),
       // An error only counts when there is nothing to show: a failed refresh keeps the last data.
