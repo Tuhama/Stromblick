@@ -7,6 +7,7 @@ import { tooManyRequestsMessage } from "../../api/error-message";
 import { readingsQuery, useSeriesList } from "../../api/queries";
 import { ChartPanel, type ChartStatus } from "../../charts/ChartPanel";
 import { DataTable } from "../../charts/DataTable";
+import { findGaps, type Gap } from "../../charts/gaps";
 import { currentLanguage } from "../../i18n";
 import { Page } from "../../layout/Page";
 import { berlinZoneName, formatDate, formatDateTime, todayInBerlin } from "../../time/berlin";
@@ -16,7 +17,7 @@ import { convertPrice, usePriceUnit } from "../overview/price-unit";
 import { PriceUnitSelect } from "../overview/PriceUnitSelect";
 import { rangeBounds, stepEnd, type RangeName } from "./explorer-range";
 import { DEFAULT_SERIES, parseView, viewToParams, type ExplorerView } from "./explorer-state";
-import { formatPeriod, isDaily } from "./explorer-text";
+import { formatGap, formatPeriod, isDaily, MAX_LISTED_GAPS } from "./explorer-text";
 import { RangePicker } from "./RangePicker";
 import { SeriesSelect } from "./SeriesSelect";
 
@@ -75,6 +76,8 @@ function Explorer() {
   );
 
   const summary = points && summarizePrices(points);
+  // Holes inside the range: the line breaks there, and the figures leave them out.
+  const gaps = useMemo(() => (points ? findGaps(points) : []), [points]);
   let status: ChartStatus = "ready";
   if (list.isPending || (series !== undefined && readings.isPending)) status = "loading";
   // An error only counts when there is nothing to show: a failed refresh keeps the last figures.
@@ -193,6 +196,11 @@ function Explorer() {
                   </div>
                 ))}
               </dl>
+              {gaps.length > 0 && (
+                <p className="mt-4 text-sm">
+                  {t("explorer.gaps", { list: gapList(gaps, resolution) })}
+                </p>
+              )}
               <p className="mt-4 text-sm text-muted-foreground">
                 {t(isPrice ? "explorer.note" : "explorer.noteEnergy", {
                   resolution: resolutionText(resolution),
@@ -223,6 +231,15 @@ function Explorer() {
       { label: t("explorer.figures.high"), value: prices.max[1], time: at(prices.max[0]) },
       { label: t("explorer.figures.average"), value: prices.average, time: null },
     ];
+  }
+
+  function gapList(all: readonly Gap[], shown: Resolution): string {
+    const list = all
+      .slice(0, MAX_LISTED_GAPS)
+      .map((gap) => formatGap(gap, shown, language))
+      .join("; ");
+    const more = all.length - MAX_LISTED_GAPS;
+    return more > 0 ? t("explorer.gapsMore", { list, count: more }) : list;
   }
 
   function resolutionText(shown: Resolution): string {

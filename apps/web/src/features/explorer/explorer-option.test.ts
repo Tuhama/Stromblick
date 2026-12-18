@@ -53,6 +53,10 @@ describe("explorerOption", () => {
     expect(line).not.toHaveProperty("step");
   });
 
+  it("names the unit on the y axis", () => {
+    expect(build().yAxis).toMatchObject({ type: "value", name: "MWh" });
+  });
+
   it("draws a price as steps, because a price holds for its whole interval", () => {
     expect(build({ steps: true }).series).toEqual([expect.objectContaining({ step: "end" })]);
   });

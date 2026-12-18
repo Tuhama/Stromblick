@@ -243,6 +243,32 @@ describe("Explorer page", () => {
     expect(within(figures).getByText("4,400")).toBeInTheDocument();
   });
 
+  it("names the holes in the range that the figures leave out", async () => {
+    const hour = (utc: number) => Date.parse(`2026-11-19T${String(utc).padStart(2, "0")}:00:00Z`);
+    stubApi(() =>
+      Response.json({
+        ...SOLAR,
+        points: [10, 11, 12, 16, 17].map((utc) => [hour(utc), 4000]),
+      }),
+    );
+    renderApp("/explorer?series=generation-solar&range=week&end=2026-11-20");
+
+    expect(
+      await screen.findByText(
+        "No data for Nov 19, 2026, 14:00 – 17:00. " +
+          "The lowest, highest and average values cover the rest of the range.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("says nothing about holes when the range has none", async () => {
+    stubApi(answer);
+    renderApp("/explorer?series=generation-solar&range=week&end=2026-11-20");
+
+    await screen.findByText("Lowest");
+    expect(screen.queryByText(/No data for/)).not.toBeInTheDocument();
+  });
+
   it("says what the readings are: how often, and in which time", async () => {
     stubApi(answer);
     renderApp("/explorer?series=generation-solar&range=week&end=2026-11-20");

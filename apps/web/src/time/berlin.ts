@@ -22,6 +22,18 @@ function berlinFormatter(locale: string, options: Intl.DateTimeFormatOptions): I
   return formatter;
 }
 
+/**
+ * The moment a Berlin calendar day starts (YYYY-MM-DD), in milliseconds since the epoch. Germany is
+ * one or two hours ahead of UTC, and its clocks never change at midnight, so one of the two fits.
+ */
+export function berlinMidnight(day: string): number {
+  const utcMidnight = Date.parse(`${day}T00:00:00Z`);
+  const winter = utcMidnight - 60 * 60_000;
+  return berlinDay(winter) === day && formatClock(winter) === "00:00"
+    ? winter
+    : utcMidnight - 2 * 60 * 60_000;
+}
+
 /** A moment's Berlin calendar month as YYYY-MM. */
 export function berlinMonth(moment: Date | number): string {
   return berlinDay(moment).slice(0, 7);

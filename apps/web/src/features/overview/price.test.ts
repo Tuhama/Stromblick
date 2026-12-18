@@ -48,6 +48,24 @@ describe("priceOption", () => {
     animate: false,
   });
 
+  it("names the unit on the y axis", () => {
+    expect(option.yAxis).toMatchObject({ type: "value", name: "EUR/MWh" });
+  });
+
+  it("stretches over the whole day when asked, to line up with the other charts of the day", () => {
+    const whole = priceOption({
+      points: POINTS,
+      unit: "EUR/MWh",
+      language: "en",
+      colors,
+      animate: false,
+      wholeDay: true,
+    });
+    expect(whole.xAxis).toHaveProperty("min");
+    expect(whole.xAxis).toHaveProperty("max");
+    expect(option.xAxis).not.toHaveProperty("min");
+  });
+
   it("draws the points as one stepped line on a time axis", () => {
     expect(option.xAxis).toMatchObject({ type: "time" });
     expect(option.series).toEqual([

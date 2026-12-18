@@ -1,6 +1,7 @@
-import { DAY, HOUR } from "@stromblick/shared";
+import { DAY, HOUR, nextDay } from "@stromblick/shared";
 import {
   berlinDay,
+  berlinMidnight,
   berlinMonth,
   formatClock,
   formatDayLabel,
@@ -75,6 +76,18 @@ interface TimeAxisInput {
   times: readonly number[];
   language: string;
   colors: ChartColors;
+  /**
+   * Stretch the axis over the whole Berlin day of the first time, 00:00 to 24:00, even when the data
+   * ends earlier. Charts of the same day then put the same time at the same place.
+   */
+  wholeDay?: boolean;
+}
+
+/** The start of every hour from `from` up to, not including, `to`. */
+function hoursBetween(from: number, to: number): number[] {
+  const hours: number[] = [];
+  for (let time = from; time < to; time += HOUR) hours.push(time);
+  return hours;
 }
 
 /** The x axis of a chart over time, labelled in Berlin time. */
@@ -82,9 +95,29 @@ export function timeAxis({
   times,
   language,
   colors,
+  wholeDay = false,
 }: TimeAxisInput): NonNullable<ChartOption["xAxis"]> {
-  const first = times[0] ?? 0;
-  const tier = axisTier(first, times.at(-1) ?? first);
+  const first = times[0];
+  if (wholeDay && first !== undefined) {
+    const day = berlinDay(first);
+    const min = berlinMidnight(day);
+    const max = berlinMidnight(nextDay(day));
+    const ticks = axisTicks(hoursBetween(min, max));
+    return {
+      type: "time",
+      min,
+      max,
+      axisLine: { lineStyle: { color: colors.grid } },
+      axisTick: { customValues: ticks },
+      axisLabel: {
+        color: colors.text,
+        customValues: ticks,
+        formatter: (value: number) => tickLabel(value, "hours", language),
+      },
+    };
+  }
+  const start = first ?? 0;
+  const tier = axisTier(start, times.at(-1) ?? start);
   const ticks = axisTicks(times);
   return {
     type: "time",

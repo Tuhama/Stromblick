@@ -87,6 +87,24 @@ describe("generationOption", () => {
       animate: true,
     });
 
+  it("names the unit on the y axis", () => {
+    expect(build(1, 60).yAxis).toMatchObject({ type: "value", name: "MWh" });
+  });
+
+  it("can stretch over the whole day, so it lines up with the price chart below it", () => {
+    const option = generationOption({
+      layers: groupGeneration(sampleGeneration(1, 60)),
+      names,
+      unit: "MWh",
+      language: "en",
+      colors,
+      animate: false,
+      wholeDay: true,
+    });
+    expect(option.xAxis).toHaveProperty("min");
+    expect(option.xAxis).toHaveProperty("max");
+  });
+
   it("stops every layer at the same hole, so the stack does not bridge it", () => {
     const hour = 3_600_000;
     const hours = [0, 1, 2, 5, 6].map((index) => SAMPLE_START + index * hour);

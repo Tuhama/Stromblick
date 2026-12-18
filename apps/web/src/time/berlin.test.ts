@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { berlinZoneName, formatClock, formatDate, formatDateTime, todayInBerlin } from "./berlin";
+import {
+  berlinMidnight,
+  berlinZoneName,
+  formatClock,
+  formatDate,
+  formatDateTime,
+  todayInBerlin,
+} from "./berlin";
 
 describe("todayInBerlin", () => {
   it("is already the next day in Berlin late in the UTC evening", () => {
@@ -44,5 +51,23 @@ describe("berlinZoneName", () => {
     expect(berlinZoneName(summer, "en")).toBe("CEST");
     expect(berlinZoneName(winter, "de")).toBe("MEZ");
     expect(berlinZoneName(summer, "de")).toBe("MESZ");
+  });
+});
+
+describe("berlinMidnight", () => {
+  it("is 23:00 UTC the evening before in winter", () => {
+    expect(berlinMidnight("2026-03-18")).toBe(Date.parse("2026-03-17T23:00:00Z"));
+  });
+
+  it("is 22:00 UTC the evening before in summer", () => {
+    expect(berlinMidnight("2026-07-01")).toBe(Date.parse("2026-06-30T22:00:00Z"));
+  });
+
+  it("is right on the days the clocks change", () => {
+    // The clocks go forward at 02:00 on 29 March and back at 03:00 on 25 October 2026.
+    expect(berlinMidnight("2026-03-29")).toBe(Date.parse("2026-03-28T23:00:00Z"));
+    expect(berlinMidnight("2026-03-30")).toBe(Date.parse("2026-03-29T22:00:00Z"));
+    expect(berlinMidnight("2026-10-25")).toBe(Date.parse("2026-10-24T22:00:00Z"));
+    expect(berlinMidnight("2026-10-26")).toBe(Date.parse("2026-10-25T23:00:00Z"));
   });
 });

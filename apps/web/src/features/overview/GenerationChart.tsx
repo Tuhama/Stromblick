@@ -42,6 +42,7 @@ export default function GenerationChart({ layers, unit }: GenerationChartProps) 
         language,
         colors,
         animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        wholeDay: true,
       }),
     [layers, names, unit, language, colors],
   );

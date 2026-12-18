@@ -7,7 +7,7 @@ import { priceOption } from "../overview/price";
 export interface Highlight {
   start: number;
   end: number;
-  /** Written inside the marked area, so the meaning does not depend on its color. */
+  /** Written above the marked area, so the meaning does not depend on its color. */
   label: string;
 }
 
@@ -23,7 +23,7 @@ interface TomorrowOptionInput {
 }
 
 /**
- * The price line of the overview, with the cheapest and the most expensive window marked. The two
+ * The price line of the overview over the whole day, with the cheapest and the most expensive window marked. The two
  * areas also differ in their border (solid, dashed), not only in color. A pure function, so it is
  * tested without a canvas.
  */
@@ -32,7 +32,7 @@ export function tomorrowOption({
   mostExpensive,
   ...input
 }: TomorrowOptionInput): ChartOption {
-  const base = priceOption(input);
+  const base = priceOption({ ...input, wholeDay: true });
   const { colors } = input;
 
   const area = (highlight: Highlight, color: string | undefined, dashed: boolean) =>
@@ -49,7 +49,8 @@ export function tomorrowOption({
         },
         label: {
           show: true,
-          position: "insideTop" as const,
+          // Above the plot, not inside it: inside, the label sat on the price line it marks.
+          position: "top" as const,
           color: colors.text,
           formatter: "{b}",
         },

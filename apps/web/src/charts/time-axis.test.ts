@@ -1,6 +1,6 @@
 import { DAY, HOUR } from "@stromblick/shared";
 import { describe, expect, it } from "vitest";
-import { axisTicks, axisTier, tickLabel } from "./time-axis";
+import { axisTicks, axisTier, tickLabel, timeAxis } from "./time-axis";
 
 // 13 November, 23:00 UTC is midnight in Berlin.
 const MIDNIGHT = Date.parse("2026-11-13T23:00:00Z");
@@ -53,5 +53,29 @@ describe("tickLabel", () => {
     expect(tickLabel(time, "weeks", "en")).toBe("Nov 14");
     expect(tickLabel(time, "months", "en")).toBe("Nov");
     expect(tickLabel(time, "months", "de")).toBe("Nov");
+  });
+});
+
+describe("timeAxis over the whole day", () => {
+  const colors = { line: "#000", text: "#111", grid: "#222", background: "#fff", series: [] };
+  // 18 March 2026, 00:00 to 10:00 Berlin (winter time): the data ends in the morning.
+  const midnight = Date.parse("2026-03-17T23:00:00Z");
+  const morning = Array.from({ length: 11 }, (_, index) => midnight + index * HOUR);
+
+  it("runs from 00:00 to 24:00 of the data's day, however early the data ends", () => {
+    const axis = timeAxis({ times: morning, language: "en", colors, wholeDay: true });
+    expect(axis).toMatchObject({ type: "time", min: midnight, max: midnight + DAY });
+  });
+
+  it("labels every fourth hour of the whole day, not only of the data", () => {
+    const axis = timeAxis({ times: morning, language: "en", colors, wholeDay: true });
+    const ticks = (axis as { axisLabel: { customValues: number[] } }).axisLabel.customValues;
+    expect(ticks).toEqual([0, 4, 8, 12, 16, 20].map((hour) => midnight + hour * HOUR));
+  });
+
+  it("follows the data without the option", () => {
+    const axis = timeAxis({ times: morning, language: "en", colors });
+    expect(axis).not.toHaveProperty("min");
+    expect(axis).not.toHaveProperty("max");
   });
 });
