@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createDb } from "../db";
-import { loadLatest } from "./load-latest";
+import { loadEarliest, loadLatest } from "./load-latest";
 
 // Runs against a real Postgres when TEST_DATABASE_URL is set (CI sets it). The tests empty its tables,
 // so never point it at a database whose data you want to keep.
@@ -9,7 +9,7 @@ const url = process.env.TEST_DATABASE_URL;
 const QUARTER = 900_000;
 const price = { seriesId: 4169, region: "DE-LU", native: "quarterhour" } as const;
 
-describe.skipIf(url === undefined)("loadLatest (database)", () => {
+describe.skipIf(url === undefined)("loadLatest and loadEarliest (database)", () => {
   const db = createDb(url ?? "");
 
   async function insert(seriesId: number, region: string, stamps: number[]) {
@@ -62,5 +62,19 @@ describe.skipIf(url === undefined)("loadLatest (database)", () => {
     await insert(4169, "DE-LU", [Date.parse("2026-11-19T00:00:00Z")]);
     await insert(410, "DE", [Date.parse("2026-11-20T00:00:00Z")]);
     expect(await loadLatest(db, price)).toBe(Date.parse("2026-11-19T00:00:00Z"));
+  });
+
+  it("returns null as the earliest reading of a series without readings", async () => {
+    expect(await loadEarliest(db, price)).toBeNull();
+  });
+
+  it("returns the oldest reading of the series it was asked for", async () => {
+    await insert(410, "DE", [Date.parse("2026-11-01T00:00:00Z")]);
+    await insert(4169, "DE-LU", [
+      Date.parse("2026-11-22T00:00:00Z"),
+      Date.parse("2026-11-02T00:00:00Z"),
+      Date.parse("2026-11-19T00:00:00Z"),
+    ]);
+    expect(await loadEarliest(db, price)).toBe(Date.parse("2026-11-02T00:00:00Z"));
   });
 });
