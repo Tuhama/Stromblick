@@ -42,7 +42,7 @@ describe("tomorrowOption", () => {
     expect(line?.step).toBe("end");
   });
 
-  it("marks both windows from their start to their end, with the label written inside", () => {
+  it("marks both windows from their start to their end, with the label written above them", () => {
     const areas = markedAreas(build(CHEAPEST, EXPENSIVE));
 
     expect(areas).toHaveLength(2);
@@ -60,6 +60,18 @@ describe("tomorrowOption", () => {
     expect(dear?.itemStyle?.color).toBe("#d65a2a");
     expect(cheap?.itemStyle?.borderType).toBe("solid");
     expect(dear?.itemStyle?.borderType).toBe("dashed");
+  });
+
+  it("writes the labels above the plot, where they can't sit on the price line", () => {
+    const areas = markedAreas(build(CHEAPEST, EXPENSIVE));
+    expect(areas).toHaveLength(2);
+    for (const [start] of areas) expect(start.label?.position).toBe("top");
+  });
+
+  it("shows the whole day, like the overview's charts", () => {
+    const option = build(CHEAPEST, EXPENSIVE);
+    expect(option.xAxis).toMatchObject({ min: START, max: START + 86_400_000 });
+    expect(option.yAxis).toMatchObject({ name: "EUR/MWh" });
   });
 
   it("marks only the window it is given", () => {

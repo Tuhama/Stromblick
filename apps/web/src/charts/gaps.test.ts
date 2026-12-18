@@ -1,7 +1,7 @@
 import { HOUR, MINUTE } from "@stromblick/shared";
 import type { Point } from "@stromblick/shared";
 import { describe, expect, it } from "vitest";
-import { breakAtGaps } from "./gaps";
+import { breakAtGaps, findGaps } from "./gaps";
 
 const START = Date.parse("2026-11-19T00:00:00Z");
 const series = (times: number[]): Point[] => times.map((time, index) => [time, index]);
@@ -56,5 +56,31 @@ describe("breakAtGaps", () => {
     expect(breakAtGaps(series([START, START + 5 * HOUR]))).toEqual(
       series([START, START + 5 * HOUR]),
     );
+  });
+});
+
+describe("findGaps", () => {
+  it("finds no hole in a series without one", () => {
+    const points = series([0, 1, 2, 3].map((index) => START + index * 15 * MINUTE));
+    expect(findGaps(points)).toEqual([]);
+  });
+
+  it("reports each hole from the first missing interval to where the data starts again", () => {
+    // 00:00, 00:15, 00:30, nothing until 02:00, then nothing between 02:15 and 03:00.
+    const points = series([0, 15, 30, 120, 135, 180].map((minute) => START + minute * MINUTE));
+    expect(findGaps(points)).toEqual([
+      { from: START + 45 * MINUTE, to: START + 120 * MINUTE },
+      { from: START + 150 * MINUTE, to: START + 180 * MINUTE },
+    ]);
+  });
+
+  it("finds the holes where breakAtGaps breaks the line", () => {
+    const points = series([0, 1, 2, 6, 7].map((index) => START + index * HOUR));
+    const breaks = breakAtGaps(points).filter(([, value]) => value === null);
+    expect(findGaps(points).map((gap) => gap.from)).toEqual(breaks.map(([time]) => time));
+  });
+
+  it("has nothing to say about fewer than three points", () => {
+    expect(findGaps(series([START, START + 5 * HOUR]))).toEqual([]);
   });
 });

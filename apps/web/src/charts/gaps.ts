@@ -36,3 +36,29 @@ export function breakAtGaps(points: readonly Point[]): ChartPoint[] {
   });
   return result;
 }
+
+/** A run of missing readings: from the first missing interval up to, not including, `to`. */
+export interface Gap {
+  from: number;
+  to: number;
+}
+
+/**
+ * The holes inside a series, found the same way the line breaks at them (see breakAtGaps), so the
+ * text names exactly the holes the chart shows. Missing readings before the first point or after
+ * the last are not holes. Fewer than three points have no usual interval and no holes.
+ */
+export function findGaps(points: readonly Point[]): Gap[] {
+  if (points.length < 3) return [];
+  const step = usualStep(points);
+  if (step <= 0) return [];
+
+  const gaps: Gap[] = [];
+  points.forEach(([time], index) => {
+    const previous = points[index - 1];
+    if (previous && time - previous[0] > step * GAP_FACTOR) {
+      gaps.push({ from: previous[0] + step, to: time });
+    }
+  });
+  return gaps;
+}

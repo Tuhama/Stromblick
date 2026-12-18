@@ -125,6 +125,9 @@
     "note": "{{resolution}} Alle Uhrzeiten in deutscher Zeit ({{zone}}).",
     "error": "Die Werte konnten nicht geladen werden.",
     "empty": "Für diesen Zeitraum liegen keine Messwerte vor. Ein späterer Zeitraum ist möglich.",
+    "gaps": "Keine Daten für {{list}}. Niedrigster, höchster und Durchschnittswert beziehen sich auf den Rest des Zeitraums.",
+    "gapsMore_one": "{{list}} und {{count}} weitere Lücke",
+    "gapsMore_other": "{{list}} und {{count}} weitere Lücken",
     "figures": {
       "low": "Niedrigster",
       "high": "Höchster",

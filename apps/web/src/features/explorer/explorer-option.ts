@@ -4,6 +4,7 @@ import { downsample, MAX_CHART_POINTS } from "../../charts/downsample";
 import type { ChartOption } from "../../charts/echarts";
 import { breakAtGaps } from "../../charts/gaps";
 import { timeAxis } from "../../charts/time-axis";
+import { CHART_GRID, valueAxis } from "../../charts/value-axis";
 import { readPoint } from "../../charts/tooltip";
 import { formatClock, formatDate, formatDateTime } from "../../time/berlin";
 import { isDaily } from "./explorer-text";
@@ -45,14 +46,7 @@ export function explorerOption({
 
   return {
     animation: animate && points.length <= MAX_CHART_POINTS,
-    grid: {
-      left: 8,
-      right: 16,
-      top: 16,
-      bottom: 8,
-      outerBoundsMode: "same",
-      outerBoundsContain: "axisLabel",
-    },
+    grid: CHART_GRID,
     tooltip: {
       trigger: "axis",
       backgroundColor: colors.background,
@@ -67,11 +61,7 @@ export function explorerOption({
       },
     },
     xAxis: timeAxis({ times, language, colors }),
-    yAxis: {
-      type: "value",
-      axisLabel: { color: colors.text },
-      splitLine: { lineStyle: { color: colors.grid } },
-    },
+    yAxis: valueAxis({ unit, colors }),
     series: [
       {
         type: "line",

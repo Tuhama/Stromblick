@@ -125,6 +125,9 @@
     "note": "{{resolution}} Times are in German time ({{zone}}).",
     "error": "The figures couldn't be loaded.",
     "empty": "We have no readings for this range. Try a later one.",
+    "gaps": "No data for {{list}}. The lowest, highest and average values cover the rest of the range.",
+    "gapsMore_one": "{{list}} and {{count}} more gap",
+    "gapsMore_other": "{{list}} and {{count}} more gaps",
     "figures": {
       "low": "Lowest",
       "high": "Highest",

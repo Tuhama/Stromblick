@@ -33,6 +33,7 @@ export default function PriceChart({ points, unit, label }: PriceChartProps) {
         language,
         colors,
         animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+        wholeDay: true,
       }),
     [points, unit, language, colors],
   );

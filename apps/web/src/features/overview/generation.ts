@@ -6,6 +6,7 @@ import { downsample, MAX_CHART_POINTS } from "../../charts/downsample";
 import { breakAtGaps } from "../../charts/gaps";
 import type { ChartOption } from "../../charts/echarts";
 import { timeAxis } from "../../charts/time-axis";
+import { CHART_GRID, valueAxis } from "../../charts/value-axis";
 import { readPoint } from "../../charts/tooltip";
 import { formatClock, formatDateTime } from "../../time/berlin";
 
@@ -80,6 +81,8 @@ interface GenerationOptionInput {
   language: string;
   colors: ChartColors;
   animate: boolean;
+  /** Show 00:00 to 24:00 of the data's day, so the chart lines up with the price chart below it. */
+  wholeDay?: boolean;
 }
 
 /** The ECharts option of the stacked generation chart. Pure, so it is tested without a canvas. */
@@ -90,6 +93,7 @@ export function generationOption({
   language,
   colors,
   animate,
+  wholeDay = false,
 }: GenerationOptionInput): ChartOption {
   // Layers are shrunk together, so their sum stays the total at every moment.
   const drawn = downsample(layers.map((layer) => layer.points));
@@ -100,14 +104,7 @@ export function generationOption({
 
   return {
     animation: animate && pointCount <= MAX_CHART_POINTS,
-    grid: {
-      left: 8,
-      right: 16,
-      top: 16,
-      bottom: 8,
-      outerBoundsMode: "same",
-      outerBoundsContain: "axisLabel",
-    },
+    grid: CHART_GRID,
     tooltip: {
       trigger: "axis",
       backgroundColor: colors.background,
@@ -136,15 +133,8 @@ export function generationOption({
         );
       },
     },
-    xAxis: timeAxis({ times, language, colors }),
-    yAxis: {
-      type: "value",
-      axisLabel: {
-        color: colors.text,
-        formatter: (value: number) => formatEnergy(value, language),
-      },
-      splitLine: { lineStyle: { color: colors.grid } },
-    },
+    xAxis: timeAxis({ times, language, colors, wholeDay }),
+    yAxis: valueAxis({ unit, colors, formatValue: (value) => formatEnergy(value, language) }),
     series: layers.map((layer, index) => {
       const color = colors.series[layer.slot] ?? colors.line;
       return {
