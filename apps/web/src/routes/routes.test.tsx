@@ -15,7 +15,7 @@ describe("routes", () => {
   it.each([
     ["/tomorrow", "Tomorrow"],
     ["/explorer", "Explorer"],
-    ["/explain", "Explain a day"],
+    ["/explain", "Ask the data"],
   ])("shows %s", async (path, title) => {
     renderApp(path);
     expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();

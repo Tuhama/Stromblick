@@ -1,6 +1,6 @@
 import { expect, test } from "../support/test";
 
-test.describe("explain a day", () => {
+test.describe("ask the data", () => {
   test("answers a question with figures that came from the data", async ({ page }) => {
     await page.goto("/explain");
 
