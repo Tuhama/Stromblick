@@ -232,11 +232,12 @@ describe("user input is data", () => {
     );
   });
 
-  it("asks for plain text and for the newest reading when there is no data", () => {
+  it("asks for plain text and for where the data starts and ends when there is no data", () => {
     const prompt = buildSystemPrompt(NOW);
     expect(prompt).toMatch(/plain text/i);
     expect(prompt).toMatch(/do not use Markdown/i);
-    expect(prompt).toMatch(/latest reading the tool reports/i);
+    expect(prompt).toMatch(/earliest reading the tool reports \(where our data starts\)/i);
+    expect(prompt).toMatch(/latest reading it reports/i);
   });
 
   it("keeps earlier messages in their own roles and trims old ones", async () => {

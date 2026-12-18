@@ -5,7 +5,7 @@ import { createTools } from "../assistant/tools";
 import { createDb } from "../db";
 import { loadEnv } from "../env";
 import { createLogger } from "../logger";
-import { loadLatest, type LatestRequest } from "../series/load-latest";
+import { loadEarliest, loadLatest, type LatestRequest } from "../series/load-latest";
 import { loadReadings, type ReadingsRequest } from "../series/load-readings";
 import { loadStatus } from "../status/load-status";
 import { createE2eModel } from "./fake-model";
@@ -32,6 +32,7 @@ let now = E2E_NOW;
 
 const readings = (request: ReadingsRequest) => loadReadings(db, request);
 const latest = (request: LatestRequest) => loadLatest(db, request);
+const earliest = (request: LatestRequest) => loadEarliest(db, request);
 const status = () => loadStatus(db);
 
 const api = createApp({
@@ -50,7 +51,7 @@ const api = createApp({
   rateLimitPerMinute: 100_000,
   assistant: {
     llm: createE2eModel(TODAY),
-    tools: createTools({ readings, latest, status }),
+    tools: createTools({ readings, latest, earliest, status }),
     logger,
     budget: createModelBudget({ perMinute: 100_000, perDay: 1_000_000 }),
     questionsPerMinute: 1_000,

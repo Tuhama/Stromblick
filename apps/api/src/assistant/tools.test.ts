@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Point } from "@stromblick/shared";
 import { DAY_AHEAD_PRICE_KEY } from "@stromblick/shared";
 import { HttpError } from "../errors";
-import type { LoadLatest } from "../series/load-latest";
+import type { LoadEarliest, LoadLatest } from "../series/load-latest";
 import type { LoadReadings } from "../series/load-readings";
 import { SMARD_SERIES } from "../smard/catalog";
 import { createTools, MAX_LISTED_POINTS, type AssistantTool } from "./tools";
@@ -13,9 +13,10 @@ const generationKey = SMARD_SERIES.find((series) => series.kind === "generation"
 const MIDNIGHT = Date.UTC(2026, 10, 17);
 const HOUR = 3_600_000;
 
-function setup(points: Point[] = [], newest: number | null = null) {
+function setup(points: Point[] = [], newest: number | null = null, oldest: number | null = null) {
   const readings = vi.fn<LoadReadings>(() => Promise.resolve(points));
   const latest = vi.fn<LoadLatest>(() => Promise.resolve(newest));
+  const earliest = vi.fn<LoadEarliest>(() => Promise.resolve(oldest));
   const status = vi.fn(() =>
     Promise.resolve({
       lastSuccessAt: "2026-11-17T10:00:00.000Z",
@@ -23,13 +24,13 @@ function setup(points: Point[] = [], newest: number | null = null) {
       latestReadings: { "price-day-ahead": "2026-11-22T22:45:00.000Z", load: null },
     }),
   );
-  const tools = createTools({ readings, latest, status });
+  const tools = createTools({ readings, latest, earliest, status });
   const tool = (name: string): AssistantTool => {
     const found = tools.find((candidate) => candidate.spec.name === name);
     if (!found) throw new Error(`No tool ${name}`);
     return found;
   };
-  return { tool, readings, latest, status };
+  return { tool, readings, latest, earliest, status };
 }
 
 describe("tool specs", () => {
@@ -122,18 +123,37 @@ describe("get_readings", () => {
     expect(result).toMatchObject({ count: 0, summary: null, points: [] });
   });
 
-  it("names the newest reading in Berlin time when the range has no data", async () => {
+  it("names the earliest and the newest reading in Berlin time when the range has no data", async () => {
     // The price series has a hole on the 20th and 21st; the newest reading is the 22nd, 23:45 Berlin.
     const newest = Date.parse("2026-11-22T22:45:00Z");
-    const { tool, latest } = setup([], newest);
+    // Our data starts on 2 November, 00:00 Berlin.
+    const oldest = Date.parse("2026-11-01T23:00:00Z");
+    const { tool, latest, earliest } = setup([], newest, oldest);
     const result = JSON.parse(
       await tool("get_readings").run({ ...args, from: "2026-11-20", to: "2026-11-20" }),
     ) as Record<string, unknown>;
+    expect(result.earliestReading).toBe("2026-11-02 00:00");
     expect(result.latestReading).toBe("2026-11-22 23:45");
     expect(result.note).toBe(
-      "No readings in this range. The newest reading we have is at 2026-11-22 23:45.",
+      "No readings in this range. Our readings of this series start at 2026-11-02 00:00, " +
+        "and the newest reading we have is at 2026-11-22 23:45.",
     );
-    expect(latest).toHaveBeenCalledWith({ seriesId: 4169, region: "DE-LU", native: "quarterhour" });
+    const request = { seriesId: 4169, region: "DE-LU", native: "quarterhour" };
+    expect(latest).toHaveBeenCalledWith(request);
+    expect(earliest).toHaveBeenCalledWith(request);
+  });
+
+  it("names where the data starts when the range lies before it", async () => {
+    const { tool } = setup(
+      [],
+      Date.parse("2026-11-22T22:45:00Z"),
+      Date.parse("2026-11-01T23:00:00Z"),
+    );
+    const result = JSON.parse(
+      await tool("get_readings").run({ ...args, from: "2025-06-01", to: "2025-06-30" }),
+    ) as Record<string, unknown>;
+    expect(result.earliestReading).toBe("2026-11-02 00:00");
+    expect(result.note).toMatch(/start at 2026-11-02 00:00/);
   });
 
   describe("days without readings", () => {
@@ -207,15 +227,18 @@ describe("get_readings", () => {
       string,
       unknown
     >;
+    expect(result.earliestReading).toBeNull();
     expect(result.latestReading).toBeNull();
     expect(result.note).toMatch(/no readings at all/);
   });
 
-  it("does not look up the newest reading when the range has data", async () => {
-    const { tool, latest } = setup([[MIDNIGHT, 80]], Date.parse("2026-11-22T22:45:00Z"));
+  it("does not look up the earliest or newest reading when the range has data", async () => {
+    const { tool, latest, earliest } = setup([[MIDNIGHT, 80]], Date.parse("2026-11-22T22:45:00Z"));
     const result = JSON.parse(await tool("get_readings").run(args)) as Record<string, unknown>;
     expect(result).not.toHaveProperty("latestReading");
+    expect(result).not.toHaveProperty("earliestReading");
     expect(latest).not.toHaveBeenCalled();
+    expect(earliest).not.toHaveBeenCalled();
   });
 
   it("rejects bad arguments with a readable HttpError and never reads the database", async () => {
@@ -252,6 +275,7 @@ describe("get_status", () => {
     const tools = createTools({
       readings: () => Promise.resolve([]),
       latest: () => Promise.resolve(null),
+      earliest: () => Promise.resolve(null),
       status,
     });
     const run = tools.find((t) => t.spec.name === "get_status")?.run;
@@ -266,6 +290,7 @@ describe("get_status", () => {
     const tools = createTools({
       readings: () => Promise.resolve([]),
       latest: () => Promise.resolve(null),
+      earliest: () => Promise.resolve(null),
       status,
     });
     const run = tools.find((t) => t.spec.name === "get_status")?.run;

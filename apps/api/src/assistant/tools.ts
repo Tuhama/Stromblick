@@ -8,7 +8,7 @@ import {
   type Point,
 } from "@stromblick/shared";
 import { HttpError } from "../errors";
-import type { LoadLatest } from "../series/load-latest";
+import type { LoadEarliest, LoadLatest } from "../series/load-latest";
 import type { LoadReadings } from "../series/load-readings";
 import { queryReadings } from "../series/query-readings";
 import { SMARD_SERIES } from "../smard/catalog";
@@ -28,6 +28,7 @@ export interface AssistantTool {
 export interface ToolDeps {
   readings: LoadReadings;
   latest: LoadLatest;
+  earliest: LoadEarliest;
   status: LoadStatus;
 }
 
@@ -56,28 +57,42 @@ function formatTime(epochMs: number): string {
   return berlinTime.format(epochMs);
 }
 
-/** The newest reading of a series in Berlin time, or null when it has none. */
-async function latestOf(latest: LoadLatest, key: string): Promise<string | null> {
+interface Span {
+  /** The oldest reading of the series in Berlin time, or null when it has none. */
+  earliest: string | null;
+  /** The newest reading of the series in Berlin time, or null when it has none. */
+  latest: string | null;
+}
+
+/** Where the readings of a series start and end, so an empty range can be explained. */
+async function spanOf(
+  load: { latest: LoadLatest; earliest: LoadEarliest },
+  key: string,
+): Promise<Span> {
   const item = SMARD_SERIES.find((candidate) => candidate.key === key);
-  if (!item) return null;
-  const time = await latest({
-    seriesId: item.filter,
-    region: item.region,
-    native: item.resolution,
-  });
-  return time === null ? null : formatTime(time);
+  if (!item) return { earliest: null, latest: null };
+  const request = { seriesId: item.filter, region: item.region, native: item.resolution };
+  const [earliest, latest] = await Promise.all([load.earliest(request), load.latest(request)]);
+  return {
+    earliest: earliest === null ? null : formatTime(earliest),
+    latest: latest === null ? null : formatTime(latest),
+  };
 }
 
 function noteFor(
   count: number,
   listed: boolean,
-  latestReading: string | null | undefined,
+  span: Span | undefined,
   missing: DaysWithoutData | null,
 ) {
   if (count === 0) {
-    return latestReading
-      ? `No readings in this range. The newest reading we have is at ${latestReading}.`
-      : "No readings in this range, and the series has no readings at all.";
+    if (!span?.earliest || !span.latest) {
+      return "No readings in this range, and the series has no readings at all.";
+    }
+    return (
+      `No readings in this range. Our readings of this series start at ${span.earliest}, ` +
+      `and the newest reading we have is at ${span.latest}.`
+    );
   }
   const notes: string[] = [];
   if (!listed) {
@@ -123,7 +138,7 @@ function summarise(points: readonly Point[]) {
   };
 }
 
-export function createTools({ readings, latest, status }: ToolDeps): AssistantTool[] {
+export function createTools({ readings, latest, earliest, status }: ToolDeps): AssistantTool[] {
   return [
     {
       spec: specFor(
@@ -143,6 +158,7 @@ export function createTools({ readings, latest, status }: ToolDeps): AssistantTo
         "Reads one series between two days (Europe/Berlin calendar days, both included, at most 366 days). " +
           "Returns min, max, average and total of the range, and the points when there are at most " +
           `${MAX_LISTED_POINTS}. Lists the days of the range that have no readings at all. ` +
+          "When the range is empty, returns the earliest and the newest reading of the series. " +
           "Times are Europe/Berlin local time.",
         ReadingsArgs,
       ),
@@ -150,8 +166,8 @@ export function createTools({ readings, latest, status }: ToolDeps): AssistantTo
         const { series, ...query } = parseArgs(ReadingsArgs, args);
         const result = await queryReadings(readings, series, query);
         const summary = summarise(result.points);
-        const latestReading =
-          result.points.length === 0 ? await latestOf(latest, series) : undefined;
+        const span =
+          result.points.length === 0 ? await spanOf({ latest, earliest }, series) : undefined;
         const listed = result.points.length <= MAX_LISTED_POINTS;
         // Days with no reading at all: an average over the range does not include them.
         const missing =
@@ -167,11 +183,12 @@ export function createTools({ readings, latest, status }: ToolDeps): AssistantTo
           points: listed
             ? result.points.map(([time, value]) => ({ time: formatTime(time), value }))
             : undefined,
-          // Only when the range is empty: the newest reading the database holds for this series.
-          latestReading,
+          // Only when the range is empty: where the readings of this series start and end.
+          earliestReading: span?.earliest,
+          latestReading: span?.latest,
           daysWithoutData: missing && missing.days.length > 0 ? missing.days : undefined,
           moreDaysWithoutData: missing && missing.more > 0 ? missing.more : undefined,
-          note: noteFor(result.points.length, listed, latestReading, missing),
+          note: noteFor(result.points.length, listed, span, missing),
         });
       },
     },
