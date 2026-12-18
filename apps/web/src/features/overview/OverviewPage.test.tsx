@@ -55,10 +55,51 @@ describe("overview data freshness", () => {
     expect(await screen.findByRole("img", { name: "generation chart" })).toBeInTheDocument();
   });
 
-  it("says the API is unreachable only when there is no earlier answer", async () => {
+  it("says the data service has a problem when it answers with an error", async () => {
     stubStatus(503);
     renderApp("/");
-    expect(await screen.findByText("The API is not reachable right now.")).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "Stromblick's data service has a problem right now. Please try again later.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/can't be reached/)).not.toBeInTheDocument();
+  });
+
+  it("says the data service can't be reached only when the request didn't get through", async () => {
+    const defaultFetch = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>((input, init) => {
+        const url = input instanceof Request ? input.url : input.toString();
+        return url.endsWith("/status")
+          ? Promise.reject(new TypeError("Failed to fetch"))
+          : defaultFetch(input, init);
+      }),
+    );
+    renderApp("/");
+    expect(
+      await screen.findByText(
+        "Stromblick's data service can't be reached right now. Check your connection, or try again in a moment.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("says how long to wait after too many requests", async () => {
+    const defaultFetch = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>((input, init) => {
+        const url = input instanceof Request ? input.url : input.toString();
+        return url.endsWith("/status")
+          ? Promise.resolve(Response.json({}, { status: 429, headers: { "Retry-After": "20" } }))
+          : defaultFetch(input, init);
+      }),
+    );
+    renderApp("/");
+    expect(
+      await screen.findByText("Too many requests. Please try again in 20 seconds."),
+    ).toBeInTheDocument();
   });
 });
 

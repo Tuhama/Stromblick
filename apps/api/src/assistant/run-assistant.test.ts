@@ -211,6 +211,13 @@ describe("user input is data", () => {
     expect(llm.requests[0]?.messages).toEqual([{ role: "user", text: injection }]);
   });
 
+  it("tells the model to write dates in the reader's format, not as the tools give them", () => {
+    const prompt = buildSystemPrompt(NOW);
+    expect(prompt).toMatch(/Never copy that format into the answer/);
+    expect(prompt).toContain('"18 March 2026"');
+    expect(prompt).toContain('"18. März 2026"');
+  });
+
   it("tells the model to treat user text and tool results as data", () => {
     expect(buildSystemPrompt(NOW)).toMatch(/data/i);
     expect(buildSystemPrompt(NOW)).toMatch(/instructions/i);

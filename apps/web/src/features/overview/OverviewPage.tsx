@@ -1,6 +1,7 @@
 import { MINUTE } from "@stromblick/shared";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { tooManyRequestsMessage } from "../../api/error-message";
 import { useStatus } from "../../api/queries";
 import { FeatureBoundary } from "../../errors/FeatureBoundary";
 import { currentLanguage, type Language } from "../../i18n";
@@ -28,6 +29,16 @@ function newestLine(t: TFunction, language: Language, { prices, generation }: Ne
   return t("overview.newest.line", { items: list.format(items) });
 }
 
+/**
+ * Why /status has no answer, in the reader's words. "Can't be reached" fits only a network failure;
+ * the API answering with an error is a problem on our side, and a 429 says how long to wait.
+ */
+function statusErrorMessage(t: TFunction, error: Error | null): string {
+  const tooMany = tooManyRequestsMessage(t, error);
+  if (tooMany !== undefined) return tooMany;
+  return error instanceof TypeError ? t("overview.apiError") : t("overview.serverError");
+}
+
 export function OverviewPage() {
   const { t } = useTranslation();
   const status = useStatus();
@@ -39,9 +50,9 @@ export function OverviewPage() {
   let exactTime: string | undefined;
   // Set when the last successful update is older than expected: how long ago it was.
   let outdatedAgo: string | null = null;
-  // The last answer stays on screen if a later check fails: "unreachable" only when there is none.
+  // The last answer stays on screen if a later check fails: an error only when there is none.
   if (status.data === undefined) {
-    statusLine = status.isPending ? t("overview.loading") : t("overview.apiError");
+    statusLine = status.isPending ? t("overview.loading") : statusErrorMessage(t, status.error);
   } else if (status.data.lastSuccessAt === null) {
     statusLine = t("overview.noData");
   } else {

@@ -30,7 +30,8 @@
     "dataUpdated": "Daten aktualisiert {{ago}}",
     "dataUpdatedNow": "Daten gerade aktualisiert",
     "noData": "Es wurden noch keine Daten geladen.",
-    "apiError": "Die API ist gerade nicht erreichbar.",
+    "apiError": "Der Datendienst von Stromblick ist gerade nicht erreichbar. Prüfe deine Verbindung oder versuche es gleich noch einmal.",
+    "serverError": "Der Datendienst von Stromblick hat gerade ein Problem. Bitte versuche es später erneut.",
     "price": {
       "title": "Day-Ahead-Preis heute",
       "titleOn": "Day-Ahead-Preis am {{date}}",
@@ -170,7 +171,9 @@
     "thinking": "Denkt nach …",
     "lookingUp": "Daten werden abgerufen …",
     "truncated": "Die Antwort hat die Längengrenze erreicht und ist möglicherweise abgeschnitten.",
-    "privacy": "Deine Fragen und die früheren Nachrichten dieses Gesprächs werden an Googles Gemini-Dienst gesendet. Google behandelt sie als kostenpflichtigen Dienst und nutzt sie nicht, um seine Produkte zu verbessern. Bitte gib keine persönlichen Daten ein. Der Assistent kann sich irren: Prüfe wichtige Zahlen in den Diagrammen. Mehr steht in der Datenschutzerklärung.",
+    "privacy": "Deine Fragen und die früheren Nachrichten dieses Gesprächs werden an Googles Gemini-Dienst gesendet. Google behandelt sie als kostenpflichtigen Dienst und nutzt sie nicht, um seine Produkte zu verbessern. Bitte gib keine persönlichen Daten ein. Der Assistent kann sich irren: Prüfe wichtige Zahlen in den Diagrammen.",
+    "privacyLink": "Mehr in der Datenschutzerklärung",
+    "newTab": "(öffnet in einem neuen Tab)",
     "errors": {
       "rate_limited": "Der Assistent hat sein kostenloses Kontingent vorerst aufgebraucht. Bitte versuche es in einigen Minuten erneut.",
       "unavailable": "Der Modelldienst ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal.",

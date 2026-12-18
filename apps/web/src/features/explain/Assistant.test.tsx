@@ -87,6 +87,15 @@ describe("Assistant", () => {
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
   });
 
+  it("links the privacy note to the privacy notice, in a new tab so the chat stays", () => {
+    render(<Assistant />);
+    const link = screen.getByRole("link", { name: /privacy notice/ });
+    // Screen readers hear that the link opens a new tab.
+    expect(link).toHaveTextContent("More in the privacy notice (opens in a new tab)");
+    expect(link).toHaveAttribute("href", "/datenschutz");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
   it("sends a starter question when it is clicked", async () => {
     const fetchMock = stubAnswers(answer(text("It ranged."), done));
     render(<Assistant />);
