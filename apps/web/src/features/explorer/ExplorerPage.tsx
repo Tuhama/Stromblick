@@ -7,6 +7,7 @@ import { tooManyRequestsMessage } from "../../api/error-message";
 import { readingsQuery, useSeriesList } from "../../api/queries";
 import { ChartPanel, type ChartStatus } from "../../charts/ChartPanel";
 import { DataTable } from "../../charts/DataTable";
+import { Figures, type Figure } from "../../charts/Figures";
 import { findGaps, type Gap } from "../../charts/gaps";
 import { currentLanguage } from "../../i18n";
 import { Page } from "../../layout/Page";
@@ -182,20 +183,7 @@ function Explorer() {
                   })}
                 />
               </Suspense>
-              <dl className="mt-4 grid grid-cols-3 gap-4">
-                {figures(summary, resolution).map((figure) => (
-                  <div key={figure.label}>
-                    <dt className="text-sm text-muted-foreground">{figure.label}</dt>
-                    <dd className="font-semibold tabular-nums">
-                      {formatValue(figure.value)}{" "}
-                      <span className="text-sm font-normal text-muted-foreground">{unit}</span>
-                    </dd>
-                    {figure.time !== null && (
-                      <dd className="text-sm text-muted-foreground">{figure.time}</dd>
-                    )}
-                  </div>
-                ))}
-              </dl>
+              <Figures figures={figures(summary, resolution)} unit={unit} />
               {gaps.length > 0 && (
                 <p className="mt-4 text-sm">
                   {t("explorer.gaps", { list: gapList(gaps, resolution) })}
@@ -223,13 +211,21 @@ function Explorer() {
     </section>
   );
 
-  function figures(prices: PriceSummary, shown: Resolution) {
+  function figures(prices: PriceSummary, shown: Resolution): Figure[] {
     const at = (time: number) =>
       isDaily(shown) ? formatDate(time, language) : formatDateTime(time, language);
     return [
-      { label: t("explorer.figures.low"), value: prices.min[1], time: at(prices.min[0]) },
-      { label: t("explorer.figures.high"), value: prices.max[1], time: at(prices.max[0]) },
-      { label: t("explorer.figures.average"), value: prices.average, time: null },
+      {
+        label: t("explorer.figures.low"),
+        value: formatValue(prices.min[1]),
+        time: at(prices.min[0]),
+      },
+      {
+        label: t("explorer.figures.high"),
+        value: formatValue(prices.max[1]),
+        time: at(prices.max[0]),
+      },
+      { label: t("explorer.figures.average"), value: formatValue(prices.average), time: null },
     ];
   }
 
