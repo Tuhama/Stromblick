@@ -37,7 +37,7 @@ updates:
           - "globals"
         update-types: ["minor", "patch"]
       build-and-test:
-        patterns: ["vite", "@vitejs/*", "turbo", "tsdown", "tsx", "vitest"]
+        patterns: ["vite", "@vitejs/*", "turbo", "tsx", "vitest"]
         update-types: ["minor", "patch"]
       types:
         patterns: ["@types/*"]
