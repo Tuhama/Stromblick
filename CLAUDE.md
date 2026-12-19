@@ -4,7 +4,7 @@ Live dashboard of the German electricity market, built on Bundesnetzagentur SMAR
 pnpm + Turborepo monorepo:
 
 - apps/web: Vite + React + TypeScript (single-page app)
-- apps/api: Express + TypeScript, built with tsdown
+- apps/api: Express + TypeScript, bundled with Vite (server build)
 - packages/shared: Zod schemas and types used by both apps (internal package, no build step)
 
 ## Commands (from the repo root)
@@ -52,5 +52,5 @@ pnpm + Turborepo monorepo:
 - Every PR title is a Conventional Commit and the body ends with `Closes #N` (squash merge).
 - Before finishing a step run: pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 - Check current versions and docs before recommending a library or an API. Say what you tested and what you could not test.
-- A significant decision gets an ADR in the same PR (docs/adr). Six are still owed: tsdown, Express 5, Prisma 7 pin, Neon URLs, Docker image with release migrations, Vercel rewrite. One per session.
+- A significant decision gets an ADR in the same PR (docs/adr).
 - Times are Europe/Berlin and labelled on the page. User-facing text exists in EN and DE.

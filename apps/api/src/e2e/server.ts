@@ -13,7 +13,7 @@ import { assertThrowawayDatabase } from "./safe-database";
 import { E2E_NOW, HOLE_DAY, seedDatabase, TODAY, TOMORROW } from "./seed";
 
 /**
- * The API as the end-to-end tests run it. Never part of the production build (tsdown bundles only
+ * The API as the end-to-end tests run it. Never part of the production build (Vite bundles only
  * src/index.ts). It differs from index.ts in four ways:
  *  - the database is emptied and filled with the fixed seed at startup,
  *  - the assistant talks to a fake model, never to Gemini,

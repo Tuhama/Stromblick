@@ -1,6 +1,6 @@
 # 0016. Bundle the API into one file with tsdown
 
-- Status: Accepted
+- Status: Superseded by [0022](0022-bundle-the-api-with-vite.md)
 - Date: 2026-12-04
 - Issue: #57
 
