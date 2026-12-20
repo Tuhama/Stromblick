@@ -3,3 +3,6 @@ pnpm-lock.yaml
 # Recorded SMARD responses stay byte-for-byte as SMARD sent them
 apps/api/src/smard/fixtures/
 storybook-static
+
+# Golden files of the regression tests stay exactly as the tests wrote them
+apps/e2e/tests/*-snapshots/

@@ -31,6 +31,58 @@ pnpm e2e            # builds the web app, then runs the tests
 - `pnpm --filter @stromblick/e2e e2e:ui` opens the Playwright UI. Build the web app first.
 - A failed run leaves `playwright-report/` and `test-results/` (both ignored by git).
 
+## Regression snapshots
+
+Three kinds of test compare today's answers with committed baselines. See
+[ADR 0023](../../docs/adr/0023-regression-snapshots-before-the-aws-move.md).
+
+| Test                       | Compares                                                       | Baselines                             |
+| -------------------------- | -------------------------------------------------------------- | ------------------------------------- |
+| `tests/visual.spec.ts`     | Every page: light/dark, EN/DE, desktop/phone (48 screenshots)  | `tests/visual.spec.ts-snapshots/`     |
+| `tests/api.spec.ts`        | API answers through `/api`: status, headers, body, edge cases  | `tests/api.spec.ts-snapshots/`        |
+| `tests/deployment.spec.ts` | A real deployment: page headers, asset caching, past-week data | `tests/deployment.spec.ts-snapshots/` |
+
+### Visual: always in the Docker browser
+
+Screenshots differ between Windows, macOS and Linux, so they are only taken by the browser in
+Playwright's Docker image, here and in CI. Without it the visual tests are skipped.
+
+```bash
+pnpm --filter @stromblick/e2e visual:browser            # terminal 1: keeps running (needs Docker)
+E2E_VISUAL_BROWSER_WS=ws://127.0.0.1:3333/ pnpm e2e     # terminal 2: everything, visual included
+E2E_VISUAL_BROWSER_WS=ws://127.0.0.1:3333/ pnpm --filter @stromblick/e2e visual   # visual only
+```
+
+The tolerance (`playwright.config.ts`) is strict: `maxDiffPixels: 1`. Ten runs of all 48 screenshots
+showed no difference at all, so any difference is a real change.
+
+### Updating a baseline
+
+After an intended change, write new baselines and read them before committing:
+
+```bash
+E2E_VISUAL_BROWSER_WS=ws://127.0.0.1:3333/ pnpm --filter @stromblick/e2e visual --update-snapshots
+pnpm --filter @stromblick/e2e e2e api --update-snapshots
+```
+
+Commit them in the same pull request as the change, so the reviewer sees the images and JSON that
+changed. A golden file is only worth something if someone checked that it was right.
+
+### Deployment check
+
+Read-only requests against a deployment, compared with golden files made from Vercel + Railway.
+No local server starts. Run it before and after a move to another host: the failed checks are the
+list of what the move changed.
+
+```bash
+E2E_DEPLOYMENT_URL=https://stromblick-de.vercel.app pnpm --filter @stromblick/e2e exec playwright test --project deployment
+```
+
+Expected after the move to AWS: the Content Security Policy differs (it names the API's host). Known
+gaps the AWS setup should close: hashed assets are not cached as `immutable`, and
+`X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` are missing. Update the baseline
+on purpose once the new values are the intended ones.
+
 ## Lighthouse
 
 Lighthouse CI (`lighthouserc.json`, workflow `.github/workflows/lighthouse.yml`) tests the same

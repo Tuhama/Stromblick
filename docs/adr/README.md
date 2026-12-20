@@ -29,6 +29,7 @@ a new record supersedes the old one, and the old one's status links to it.
 | [0020](0020-docker-image-runs-release-migrations.md)            | Ship the API as a Docker image that migrates at release                   | Accepted                                               |
 | [0021](0021-same-origin-api-through-a-vercel-rewrite.md)        | Reach the API through a Vercel rewrite on the site's origin               | Accepted                                               |
 | [0022](0022-bundle-the-api-with-vite.md)                        | Bundle the API with Vite's server build                                   | Accepted                                               |
+| [0023](0023-regression-snapshots-before-the-aws-move.md)        | Pin pages and API answers with snapshots, drawn in one Docker browser     | Accepted                                               |
 
 ## Adding a record
 

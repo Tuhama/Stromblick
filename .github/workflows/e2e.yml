@@ -48,7 +48,11 @@ jobs:
           DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
       - run: pnpm --filter @stromblick/web build
       - run: pnpm --filter @stromblick/e2e exec playwright install --with-deps chromium
+      # The visual tests draw in the browser of the Playwright Docker image, as they do locally.
+      - run: pnpm --filter @stromblick/e2e visual:browser --detach
       - run: pnpm --filter @stromblick/e2e e2e
+        env:
+          E2E_VISUAL_BROWSER_WS: ws://127.0.0.1:3333/
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

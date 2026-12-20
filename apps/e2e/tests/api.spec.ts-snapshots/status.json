@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "public, max-age=60"
+  },
+  "body": {
+    "lastSuccessAt": "2026-03-18T10:10:00.000Z",
+    "lastRun": {
+      "status": "SUCCEEDED",
+      "finishedAt": "2026-03-18T10:10:00.000Z"
+    },
+    "latestReadings": {
+      "price-day-ahead": "2026-03-19T22:45:00.000Z",
+      "load": "2026-03-18T09:00:00.000Z",
+      "generation-solar": "2026-03-18T09:00:00.000Z",
+      "generation-wind-onshore": "2026-03-18T09:00:00.000Z",
+      "generation-wind-offshore": "2026-03-18T09:00:00.000Z",
+      "generation-biomass": "2026-03-18T09:00:00.000Z",
+      "generation-hydro": "2026-03-18T09:00:00.000Z",
+      "generation-other-renewables": "2026-03-18T09:00:00.000Z",
+      "generation-lignite": "2026-03-18T09:00:00.000Z",
+      "generation-hard-coal": "2026-03-18T09:00:00.000Z",
+      "generation-natural-gas": "2026-03-18T09:00:00.000Z",
+      "generation-pumped-storage": "2026-03-18T09:00:00.000Z",
+      "generation-other-conventional": "2026-03-18T09:00:00.000Z"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": 400,
+  "headers": {
+    "content-type": "application/problem+json; charset=utf-8",
+    "cache-control": null
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "✖ from must not be after to\n  → at to",
+    "instance": "/series/price-day-ahead/readings?from=2026-03-18&to=2026-03-12"
+  }
+}
