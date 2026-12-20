@@ -1,0 +1,128 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "public, max-age=3600"
+  },
+  "body": {
+    "series": [
+      {
+        "key": "price-day-ahead",
+        "kind": "price",
+        "unit": "EUR/MWh",
+        "name": {
+          "en": "Day-ahead price",
+          "de": "Day-Ahead-Preis"
+        }
+      },
+      {
+        "key": "load",
+        "kind": "load",
+        "unit": "MWh",
+        "name": {
+          "en": "Grid load",
+          "de": "Netzlast"
+        }
+      },
+      {
+        "key": "generation-solar",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Solar",
+          "de": "Photovoltaik"
+        }
+      },
+      {
+        "key": "generation-wind-onshore",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Wind onshore",
+          "de": "Wind an Land"
+        }
+      },
+      {
+        "key": "generation-wind-offshore",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Wind offshore",
+          "de": "Wind auf See"
+        }
+      },
+      {
+        "key": "generation-biomass",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Biomass",
+          "de": "Biomasse"
+        }
+      },
+      {
+        "key": "generation-hydro",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Hydropower",
+          "de": "Wasserkraft"
+        }
+      },
+      {
+        "key": "generation-other-renewables",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Other renewables",
+          "de": "Sonstige Erneuerbare"
+        }
+      },
+      {
+        "key": "generation-lignite",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Lignite",
+          "de": "Braunkohle"
+        }
+      },
+      {
+        "key": "generation-hard-coal",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Hard coal",
+          "de": "Steinkohle"
+        }
+      },
+      {
+        "key": "generation-natural-gas",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Natural gas",
+          "de": "Erdgas"
+        }
+      },
+      {
+        "key": "generation-pumped-storage",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Pumped storage",
+          "de": "Pumpspeicher"
+        }
+      },
+      {
+        "key": "generation-other-conventional",
+        "kind": "generation",
+        "unit": "MWh",
+        "name": {
+          "en": "Other conventional",
+          "de": "Sonstige Konventionelle"
+        }
+      }
+    ]
+  }
+}

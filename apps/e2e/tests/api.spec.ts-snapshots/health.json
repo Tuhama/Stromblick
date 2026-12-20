@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": null
+  },
+  "body": {
+    "status": "ok",
+    "service": "api",
+    "database": "ok"
+  }
+}

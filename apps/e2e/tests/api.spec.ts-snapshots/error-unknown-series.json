@@ -1,0 +1,14 @@
+{
+  "status": 404,
+  "headers": {
+    "content-type": "application/problem+json; charset=utf-8",
+    "cache-control": null
+  },
+  "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "detail": "Unknown series",
+    "instance": "/series/no-such-series/readings?from=2026-03-18&to=2026-03-18"
+  }
+}
