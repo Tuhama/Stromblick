@@ -27,7 +27,9 @@ export default defineConfig({
             // The EU region has its own address.
             url: "https://de.sentry.io",
             telemetry: false,
-            sourcemaps: { filesToDeleteAfterUpload: ["./dist/**/*.map"] },
+            // We turn the maps on ourselves (build.sourcemap), so only `true` keeps all of them out
+            // of the deployed files once they are uploaded.
+            sourcemaps: { delete: true },
           }),
         ]
       : []),
