@@ -57,6 +57,47 @@ domain yet, so the CloudFront default domain is used (#106).
 
 SCPs never apply to the management account, which is one more reason it runs no workloads.
 
+## CDK bootstrap
+
+Once per account and region, before the first `cdk deploy`. It needs AWS CLI 2.32 or newer, for
+`aws login`. Run it from the repo root, in PowerShell:
+
+1. Sign in through the browser. For a new profile the CLI asks for a region: `eu-central-1`.
+
+   ```powershell
+   aws login --profile stromblick
+   ```
+
+2. Look at the account ID. It must be the project account, not the management account: SCPs do not
+   protect that one, and no workloads belong there.
+
+   ```powershell
+   aws sts get-caller-identity --profile stromblick
+   ```
+
+3. Tell the CDK app which account it may use, with the ID you just checked. This lasts until the
+   terminal is closed. With any other profile the app then stops with an error. Never write the ID
+   into a file in this repo.
+
+   ```powershell
+   $env:STROMBLICK_AWS_ACCOUNT = "<project account ID>"
+   ```
+
+4. Bootstrap. The region comes from the CDK app, the account from the profile.
+
+   ```powershell
+   pnpm --filter @stromblick/infra exec cdk bootstrap --profile stromblick
+   ```
+
+This creates a CloudFormation stack named `CDKToolkit` in eu-central-1:
+
+- an S3 bucket for files and an ECR repository for Docker images that a deployment uploads. Both
+  start empty, and storage in them is billed.
+- IAM roles that `cdk deploy` uses. The role CloudFormation works with has `AdministratorAccess`,
+  the CDK default, so whoever may use the deploy roles controls the account. #105 has to keep the
+  GitHub role narrow for that reason.
+- an SSM parameter with the bootstrap version.
+
 ## Access for tools
 
 - **People:** AWS Builder ID with MFA, short-lived console and CLI sessions (`aws login`).
@@ -69,5 +110,6 @@ SCPs never apply to the management account, which is one more reason it runs no 
 
 - Billing > Budgets shows `monthly-10-usd` with three alerts.
 - Root user: Security credentials lists two MFA devices and no access keys.
+- CloudFormation in eu-central-1 of the project account shows `CDKToolkit` as `CREATE_COMPLETE`.
 - In the project account, switching the console to Frankfurt and opening a service works without
   an "explicit deny in a service control policy" error.

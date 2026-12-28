@@ -6,13 +6,15 @@ pnpm + Turborepo monorepo:
 - apps/web: Vite + React + TypeScript (single-page app)
 - apps/api: Express + TypeScript, bundled with Vite (server build)
 - packages/shared: Zod schemas and types used by both apps (internal package, no build step)
+- infra: AWS CDK app (TypeScript); describes the AWS resources, deploys only by hand for now
 
 ## Commands (from the repo root)
 
 - pnpm dev: web (port 5173) and api (port 3001) together
 - pnpm lint | pnpm format | pnpm typecheck | pnpm test | pnpm build
 - pnpm --filter @stromblick/web size: bundle budget (brotli sizes of the built files; run after `pnpm build`). CI fails when it is exceeded. Raise a limit in apps/web/.size-limit.json only in a PR that says why.
-- One package only: pnpm --filter @stromblick/<web|api|shared> <script>
+- pnpm --filter @stromblick/infra synth: check the CDK app; needs no AWS credentials. Never run `cdk bootstrap` or `cdk deploy` without asking.
+- One package only: pnpm --filter @stromblick/<web|api|shared|infra> <script>
 
 ## Architecture rules
 

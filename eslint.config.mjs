@@ -14,6 +14,7 @@ export default defineConfig([
     "**/coverage/**",
     "**/generated/**",
     "**/storybook-static/**",
+    "**/cdk.out/**",
   ]),
   // All packages: strict, type-aware TypeScript rules
   js.configs.recommended,
@@ -35,6 +36,12 @@ export default defineConfig([
   // API: Node environment
   {
     files: ["apps/api/**/*.ts"],
+    languageOptions: { globals: globals.node },
+  },
+
+  // Infra: the CDK app runs in Node
+  {
+    files: ["infra/**/*.ts"],
     languageOptions: { globals: globals.node },
   },
 

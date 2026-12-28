@@ -164,3 +164,6 @@ apps/e2e/playwright-report/
 
 # Lighthouse CI reports
 .lighthouseci/
+
+# AWS CDK output (infra)
+cdk.out/

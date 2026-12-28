@@ -31,6 +31,7 @@ a new record supersedes the old one, and the old one's status links to it.
 | [0022](0022-bundle-the-api-with-vite.md)                              | Bundle the API with Vite's server build                                   | Accepted                                               |
 | [0023](0023-regression-snapshots-before-the-aws-move.md)              | Pin pages and API answers with snapshots, drawn in one Docker browser     | Accepted                                               |
 | [0024](0024-aws-organization-with-a-workload-account-in-frankfurt.md) | Run Stromblick in an AWS Organization, in a workload account in Frankfurt | Accepted                                               |
+| [0025](0025-host-on-aws-with-cdk.md)                                  | Host on AWS, defined with the AWS CDK; the database stays on Neon         | Accepted                                               |
 
 ## Adding a record
 
