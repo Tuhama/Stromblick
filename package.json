@@ -23,7 +23,7 @@
   },
   "author": "Tuhama",
   "license": "MIT",
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.31.0",
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
