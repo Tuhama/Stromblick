@@ -19,8 +19,6 @@ catalog:
 overrides:
   # prisma 7.10.1 pins effect 3.20.0 (ReDoS in Schema.TemplateLiteral, fixed in 3.22.1).
   "effect@3.20.0": "3.22.5"
-  # typescript-eslint and glob use minimatch 10 (globparts amplification, fixed in the 11 line).
-  "minimatch@10": "11.0.9"
   # Storybook's docgen plugin uses glob 13 (AbortSignal bypass, fixed in 14.0.2).
   "glob@13": "14.0.6"
   # prisma 7.10.1 pins mysql2 3.24.4 (SQL injection, fixed in 3.25.0).
