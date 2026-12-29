@@ -6,3 +6,6 @@ storybook-static
 
 # Golden files of the regression tests stay exactly as the tests wrote them
 apps/e2e/tests/*-snapshots/
+
+# AWS CDK output
+cdk.out/

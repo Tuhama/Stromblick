@@ -11,3 +11,4 @@
 .husky
 .idea
 .claude
+**/cdk.out
