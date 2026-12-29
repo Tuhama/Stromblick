@@ -1,0 +1,25 @@
+name: AWS identity
+
+# Checks that GitHub Actions can sign in to AWS without stored keys, and prints who it is there.
+# Works on main only: the role trusts no other branch (infra/lib/github-actions-role.ts), so a run
+# from another branch has to fail with "Not authorized to perform sts:AssumeRoleWithWebIdentity".
+on:
+  workflow_dispatch:
+
+# Only the token that GitHub signs for AWS. The job needs no access to the repository.
+permissions:
+  id-token: write
+
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          # A secret only to keep the AWS account ID out of the public logs. It is not a key.
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: eu-central-1
+          # The next step prints the account ID on its own, which the secret above does not cover.
+          mask-aws-account-id: true
+      - run: aws sts get-caller-identity

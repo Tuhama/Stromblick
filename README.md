@@ -56,7 +56,7 @@ API. The browser never calls SMARD.
 - **`apps/web`**: React 19, Vite, React Router, Tailwind CSS, i18next
 - **`apps/api`**: Express 5, Prisma 7, Zod, Pino; shipped as a Docker image
 - **`packages/shared`**: the Zod schemas both apps use, so they can't disagree on data shapes
-- **`infra`**: AWS CDK app for the move to AWS; an empty stack so far
+- **`infra`**: AWS CDK app for the move to AWS; so far only the sign-in for GitHub Actions
   ([ADR 0025](docs/adr/0025-host-on-aws-with-cdk.md))
 - **Tooling**: pnpm workspaces, Turborepo, TypeScript (strict), ESLint, Prettier, Vitest, Storybook,
   Playwright and axe, size-limit, Sentry, GitHub Actions

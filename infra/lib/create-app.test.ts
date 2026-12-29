@@ -5,10 +5,8 @@ import cdkJson from "../cdk.json";
 import { createApp } from "./create-app";
 import { resolveEnvironment } from "./environment";
 
-// What the CDK CLI passes to the app: the feature flags, and the metadata resource. Without that
-// resource the stack is empty, and CDK's own validation refuses an empty stack.
-const build = () =>
-  createApp(resolveEnvironment({}), { context: cdkJson.context, analyticsReporting: true });
+// The CDK CLI passes these feature flags to the app; tests have to do it themselves.
+const build = () => createApp(resolveEnvironment({}), { context: cdkJson.context });
 
 describe("createApp", () => {
   it("has one stack, in Frankfurt", () => {
@@ -18,11 +16,9 @@ describe("createApp", () => {
     expect(stacks[0]?.environment.region).toBe("eu-central-1");
   });
 
-  it("creates nothing yet, apart from CDK's own metadata", () => {
+  it("prints the role that GitHub Actions uses", () => {
     const { stack } = build();
-    expect(Template.fromStack(stack).toJSON()).toHaveProperty("Resources", {
-      CDKMetadata: expect.objectContaining({ Type: "AWS::CDK::Metadata" }) as unknown,
-    });
+    Template.fromStack(stack).hasOutput("GitHubActionsRoleArn", {});
   });
 
   it("tags what is added to the stack with the project", () => {
