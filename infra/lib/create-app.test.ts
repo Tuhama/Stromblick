@@ -21,6 +21,13 @@ describe("createApp", () => {
     Template.fromStack(stack).hasOutput("GitHubActionsRoleArn", {});
   });
 
+  it("prints what an upload of the web app needs, and its address", () => {
+    const template = Template.fromStack(build().stack);
+    template.hasOutput("WebBucketName", {});
+    template.hasOutput("WebDistributionId", {});
+    template.hasOutput("WebDistributionDomainName", {});
+  });
+
   it("tags what is added to the stack with the project", () => {
     const { stack } = build();
     new Bucket(stack, "Example");
