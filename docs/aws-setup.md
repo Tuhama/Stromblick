@@ -98,6 +98,61 @@ This creates a CloudFormation stack named `CDKToolkit` in eu-central-1:
   GitHub role narrow for that reason.
 - an SSM parameter with the bootstrap version.
 
+## GitHub Actions access (OIDC)
+
+GitHub Actions signs in to AWS without a stored key. For each run GitHub signs a token that says
+which repository and branch it belongs to. AWS checks the signature, compares the token with the
+trust policy of the role `StromblickGitHubActions`, and hands out credentials that last an hour. The
+role and the trust in GitHub are defined in `infra/lib/github-actions-role.ts`. Only the `main`
+branch of this repository may use the role, and it has no permissions yet.
+
+Once, by hand, after `aws login --profile stromblick` and with `STROMBLICK_AWS_ACCOUNT` set as in the
+bootstrap:
+
+1. See what would change, then deploy. The CDK shows the IAM changes and asks before it goes on.
+
+   ```powershell
+   pnpm --filter @stromblick/infra exec cdk diff --profile stromblick
+   ```
+
+   ```powershell
+   pnpm --filter @stromblick/infra exec cdk deploy --profile stromblick
+   ```
+
+2. Store the role's ARN as a repository secret. The deployment prints it as
+   `StromblickStack.GitHubActionsRoleArn`; this shows it again:
+
+   ```powershell
+   aws cloudformation describe-stacks --stack-name StromblickStack --region eu-central-1 --profile stromblick --query "Stacks[0].Outputs"
+   ```
+
+   The next command asks for the value, so the ARN does not end up in the shell history.
+
+   ```powershell
+   gh secret set AWS_ROLE_ARN
+   ```
+
+   The ARN is not a key and gives nobody access: the trust policy decides. It is a secret because it
+   contains the account ID, and the workflow logs of a public repository are public. GitHub hides
+   the values of secrets in logs.
+
+3. Once the workflow is on `main`, run it there. It prints the role's identity.
+
+   ```powershell
+   gh workflow run aws-identity.yml --ref main
+   ```
+
+4. Run it from any other branch that has the workflow file. It has to fail with
+   `Not authorized to perform sts:AssumeRoleWithWebIdentity`.
+
+   ```powershell
+   gh workflow run aws-identity.yml --ref <branch>
+   ```
+
+The trust policy contains the permanent GitHub IDs of the owner and the repository, because GitHub
+puts them in the token of repositories created after 15 July 2026. A job with an `environment:` gets
+a different identity and is refused until the trust policy allows it.
+
 ## Access for tools
 
 - **People:** AWS Builder ID with MFA, short-lived console and CLI sessions (`aws login`).
@@ -111,5 +166,6 @@ This creates a CloudFormation stack named `CDKToolkit` in eu-central-1:
 - Billing > Budgets shows `monthly-10-usd` with three alerts.
 - Root user: Security credentials lists two MFA devices and no access keys.
 - CloudFormation in eu-central-1 of the project account shows `CDKToolkit` as `CREATE_COMPLETE`.
+- The workflow "AWS identity" succeeds on `main` and fails on another branch.
 - In the project account, switching the console to Frankfurt and opening a service works without
   an "explicit deny in a service control policy" error.
