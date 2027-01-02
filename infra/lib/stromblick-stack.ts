@@ -14,15 +14,17 @@ export class StromblickStack extends Stack {
       description: "The value of the repository secret AWS_ROLE_ARN on GitHub",
     });
 
-    // The deploy job needs the first two; the third is the site's address.
     const web = new WebHosting(this, "Web");
+    web.allowDeploymentsBy(github.role);
+    // The first two are repository variables for .github/workflows/deploy-web.yml. The third is the
+    // site's address.
     new CfnOutput(this, "WebBucketName", {
       value: web.bucket.bucketName,
-      description: "Where the built web app goes",
+      description: "The value of the repository variable WEB_BUCKET on GitHub",
     });
     new CfnOutput(this, "WebDistributionId", {
       value: web.distribution.distributionId,
-      description: "The CloudFront distribution, to clear its cache after an upload",
+      description: "The value of the repository variable WEB_DISTRIBUTION_ID on GitHub",
     });
     new CfnOutput(this, "WebDistributionDomainName", {
       value: web.distribution.distributionDomainName,

@@ -28,6 +28,42 @@ describe("createApp", () => {
     template.hasOutput("WebDistributionDomainName", {});
   });
 
+  it("lets GitHub Actions upload the web app and clear its cache, and nothing else", () => {
+    const template = Template.fromStack(build().stack);
+    const idOf = (type: string) => Object.keys(template.findResources(type))[0];
+    const policies = Object.values(template.findResources("AWS::IAM::Policy"));
+    expect(policies).toHaveLength(1);
+    expect(policies[0]).toMatchObject({
+      Properties: {
+        Roles: [{ Ref: idOf("AWS::IAM::Role") }],
+        PolicyDocument: {
+          // toMatchObject compares the length of arrays too, so a third statement fails.
+          Statement: [
+            {
+              Effect: "Allow",
+              Action: "s3:PutObject",
+              Resource: {
+                "Fn::Join": ["", [{ "Fn::GetAtt": [idOf("AWS::S3::Bucket"), "Arn"] }, "/*"]],
+              },
+            },
+            {
+              Effect: "Allow",
+              Action: "cloudfront:CreateInvalidation",
+              Resource: {
+                "Fn::Join": [
+                  "",
+                  expect.arrayContaining([
+                    { Ref: idOf("AWS::CloudFront::Distribution") },
+                  ]) as unknown,
+                ],
+              },
+            },
+          ],
+        },
+      },
+    });
+  });
+
   it("tags what is added to the stack with the project", () => {
     const { stack } = build();
     new Bucket(stack, "Example");

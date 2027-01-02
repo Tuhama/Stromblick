@@ -20,6 +20,7 @@ import {
   ViewerProtocolPolicy,
 } from "aws-cdk-lib/aws-cloudfront";
 import { HttpOrigin, S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
+import { type Role, PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { BlockPublicAccess, Bucket, BucketEncryption } from "aws-cdk-lib/aws-s3";
 import { Construct } from "constructs";
 import { appPage, asFunctionCode, withoutApiPrefix } from "./viewer-request";
@@ -145,6 +146,21 @@ export class WebHosting extends Construct {
         },
       },
     });
+  }
+
+  /**
+   * Lets a role put a new version of the site online, and nothing else: it can write files and clear
+   * CloudFront's cache, but not read, list or delete files, or change the bucket or distribution.
+   */
+  allowDeploymentsBy(role: Role): void {
+    // Not bucket.grantPut(): that also allows tags, retention and legal holds.
+    role.addToPolicy(
+      new PolicyStatement({
+        actions: ["s3:PutObject"],
+        resources: [this.bucket.arnForObjects("*")],
+      }),
+    );
+    this.distribution.grantCreateInvalidation(role);
   }
 
   private onViewerRequest(id: string, rewrite: (path: string) => string) {

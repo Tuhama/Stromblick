@@ -104,7 +104,8 @@ GitHub Actions signs in to AWS without a stored key. For each run GitHub signs a
 which repository and branch it belongs to. AWS checks the signature, compares the token with the
 trust policy of the role `StromblickGitHubActions`, and hands out credentials that last an hour. The
 role and the trust in GitHub are defined in `infra/lib/github-actions-role.ts`. Only the `main`
-branch of this repository may use the role, and it has no permissions yet.
+branch of this repository may use the role. It can upload the web app and clear its cache, nothing
+else.
 
 Once, by hand, after `aws login --profile stromblick` and with `STROMBLICK_AWS_ACCOUNT` set as in the
 bootstrap:
@@ -153,11 +154,41 @@ The trust policy contains the permanent GitHub IDs of the owner and the reposito
 puts them in the token of repositories created after 15 July 2026. A job with an `environment:` gets
 a different identity and is refused until the trust policy allows it.
 
+## Web app on S3 and CloudFront
+
+`infra/lib/web-hosting.ts` defines a private bucket and the CloudFront distribution in front of it.
+The workflow `.github/workflows/deploy-web.yml` builds the app and uploads it on every push to
+`main`. Changes to `infra/` are still deployed by hand, as in step 1 above.
+
+Once, by hand, after the first deployment of the stack:
+
+1. Store where the workflow uploads to. The deployment prints both values. They are variables, not
+   secrets: neither contains the account ID nor gives access to anything.
+
+   ```powershell
+   gh variable set WEB_BUCKET --body "<WebBucketName>"
+   ```
+
+   ```powershell
+   gh variable set WEB_DISTRIBUTION_ID --body "<WebDistributionId>"
+   ```
+
+2. For error reports, copy `VITE_SENTRY_DSN`, `SENTRY_ORG` and `SENTRY_PROJECT` from the Vercel
+   settings into repository variables of the same names. For readable stack traces, also set a Sentry
+   organization token as the secret `SENTRY_AUTH_TOKEN`. Without them the site works, but reports
+   nothing.
+
+3. Add the site's address, `https://<WebDistributionDomainName>`, to `CORS_ORIGINS` on Railway. The
+   browser calls the API directly for the assistant (ADR 0009) and is refused otherwise.
+
+Old files in `assets/` stay in the bucket, so that pages opened before a deployment keep working.
+A deployment adds at most 1.5 MB. A file removed from `apps/web/public` has to be deleted by hand.
+
 ## Access for tools
 
 - **People:** AWS Builder ID with MFA, short-lived console and CLI sessions (`aws login`).
 - **CDK from the owner's PC (#104):** the AWS CLI with `aws login`, temporary credentials only.
-- **GitHub Actions (#105, #108):** an IAM role assumed through GitHub's OIDC provider. No access
+- **GitHub Actions (#105, #106, #108):** an IAM role assumed through GitHub's OIDC provider. No access
   keys are stored in GitHub.
 - No long-lived access keys for root, ever.
 
