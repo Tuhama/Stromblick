@@ -1,6 +1,6 @@
 # 0021. Reach the API through a Vercel rewrite on the site's own origin
 
-- Status: Accepted
+- Status: Superseded by [0026](0026-serve-the-web-app-from-s3-and-cloudfront.md)
 - Date: 2026-12-05
 - Issue: #57
 
