@@ -32,7 +32,8 @@ export class GitHubActionsRole extends Construct {
       clientIds: [AUDIENCE],
     });
 
-    // No permissions on purpose. Each deployment adds only what it needs (#106, #108).
+    // No permissions here on purpose. The stack adds what each deployment needs, such as
+    // WebHosting.allowDeploymentsBy.
     this.role = new Role(this, "Role", {
       roleName: "StromblickGitHubActions",
       description: "GitHub Actions on the main branch of Tuhama/Stromblick",

@@ -41,7 +41,7 @@ describe("GitHubActionsRole", () => {
     });
   });
 
-  it("has no permissions yet", () => {
+  it("brings no permissions of its own", () => {
     const result = template();
     result.hasResourceProperties("AWS::IAM::Role", {
       ManagedPolicyArns: Match.absent(),

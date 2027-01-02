@@ -1,0 +1,97 @@
+name: Deploy web
+
+# Builds the web app and puts it on S3, where CloudFront gets it (infra/lib/web-hosting.ts). Changes
+# to the AWS resources themselves are deployed by hand, see docs/aws-setup.md.
+on:
+  push:
+    branches: [main]
+  # A "Run workflow" button, to deploy again without a new commit. Works on main only: the AWS role
+  # trusts no other branch.
+  workflow_dispatch:
+
+# One deployment at a time. A newer one waits, so an upload is never cut off in the middle.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  # Two jobs, so that the code of our npm packages never runs where the AWS sign-in is possible.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      HUSKY: 0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @stromblick/web build
+        env:
+          # The assistant calls the API directly (ADR 0009).
+          VITE_CHAT_API_URL: ${{ vars.API_URL }}
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+          # Without the token the build works, but uploads no source maps to Sentry.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: apps/web/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only the token that GitHub signs for AWS.
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: dist
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: eu-central-1
+          mask-aws-account-id: true
+      - name: Upload to S3
+        env:
+          BUCKET: ${{ vars.WEB_BUCKET }}
+        run: |
+          # Uploads the files that the filters pick. S3 stores both headers with each file.
+          upload() {
+            aws s3 cp dist "s3://$BUCKET" --recursive --no-progress --exclude "*" "$@"
+          }
+          js="application/javascript; charset=utf-8"
+
+          # A new version gets a new name, so browsers may keep these for a year. Old ones stay in
+          # the bucket: a page that was opened before the deployment still loads its parts from them.
+          year="public, max-age=31536000, immutable"
+          upload --include "assets/*" --exclude "*.js" --exclude "*.css" --cache-control "$year"
+          upload --include "assets/*.js" --cache-control "$year" --content-type "$js"
+          upload --include "assets/*.css" --cache-control "$year" --content-type "text/css; charset=utf-8"
+
+          # These keep their names, so browsers and CloudFront have to ask for a new version.
+          upload --include "*" --exclude "assets/*" --exclude "*.js" --exclude "*.txt" --exclude "*.html" --cache-control "no-cache"
+          upload --include "*.js" --exclude "assets/*" --cache-control "no-cache" --content-type "$js"
+          upload --include "*.txt" --exclude "assets/*" --cache-control "no-cache" --content-type "text/plain; charset=utf-8"
+
+          # Last, because it points to all the others. This is the moment the new version goes live.
+          upload --include "index.html" --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+      # "no-cache" already makes CloudFront ask S3 every time. This is the safety net.
+      - name: Clear index.html from CloudFront's cache
+        env:
+          DISTRIBUTION_ID: ${{ vars.WEB_DISTRIBUTION_ID }}
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/index.html"
